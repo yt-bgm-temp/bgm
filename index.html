@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>今日のBGM</title>
 <style>
-  :root { --bg:#0f1115; --card:#1a1d24; --text:#e8e9ec; --muted:#9aa0ab; --accent:#4f8cff; --warn:#ffb454; }
+  :root { --bg:#0f1115; --card:#1a1d24; --text:#e8e9ec; --muted:#9aa0ab; --accent:#4f8cff; --warn:#ffb454; --good:#3ecf8e; --bad:#ff6b6b; }
   * { box-sizing: border-box; }
   body { margin:0; background:var(--bg); color:var(--text);
          font-family:-apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif;
@@ -21,14 +21,26 @@
              border:0; border-radius:12px; background:var(--accent); color:#fff; }
   #playBtn:disabled { opacity:.5; }
   .card { background:var(--card); border-radius:12px; padding:14px; margin-top:12px; }
-  .label { color:var(--muted); font-size:12px; margin-bottom:4px; }
+  .label { color:var(--muted); font-size:12px; margin-bottom:6px; display:flex; justify-content:space-between; }
   .now { font-size:17px; font-weight:600; }
   #status { color:var(--warn); font-size:14px; min-height:1.2em; margin-top:8px; }
-  ol { margin:0; padding-left:22px; }
-  li { padding:4px 0; color:var(--muted); }
-  li.current { color:var(--text); font-weight:600; }
-  li.failed { text-decoration: line-through; }
-  a.applink { display:inline-block; margin-top:10px; color:var(--accent); font-size:14px; }
+  ol { margin:0; padding:0; list-style:none; counter-reset: n; }
+  li.track { display:flex; align-items:center; gap:8px; padding:8px 0; border-top:1px solid #262a33; counter-increment: n; }
+  li.track:first-child { border-top:0; }
+  li.track::before { content: counter(n); color:var(--muted); font-size:12px; width:18px; text-align:right; flex:none; }
+  .t { flex:1; min-width:0; text-align:left; background:none; border:0; padding:0; color:var(--muted); font-size:15px; cursor:pointer; }
+  .t small { display:block; font-size:12px; color:#6f7582; }
+  li.current .t { color:var(--text); font-weight:600; }
+  li.current::before { content: "▶"; color:var(--accent); }
+  li.failed .t, li.removed .t { text-decoration: line-through; opacity:.5; }
+  .votes { display:flex; gap:6px; flex:none; }
+  .vb { border:1px solid #333845; background:none; color:var(--muted); border-radius:8px; padding:6px 8px; font-size:13px; min-width:52px; }
+  .vb.good.on { border-color:var(--good); color:var(--good); }
+  .vb.bad.on  { border-color:var(--bad);  color:var(--bad); }
+  .summary h3 { font-size:13px; color:var(--muted); margin:10px 0 4px; font-weight:600; }
+  .summary ul { margin:0; padding-left:18px; font-size:14px; }
+  .summary li { padding:2px 0; }
+  a.applink, button.link { display:inline-block; margin-top:10px; color:var(--accent); font-size:14px; background:none; border:0; padding:0; }
 </style>
 </head>
 <body>
@@ -50,9 +62,14 @@
   </div>
 
   <div class="card">
-    <div class="label">今日のリスト</div>
+    <div class="label"><span>今日のリスト（曲名をタップで再生）</span><span>👍良かった / 🚫外して</span></div>
     <ol id="list"></ol>
     <a class="applink" id="appLink" href="#">YouTubeアプリで連続再生する（非公式URL）</a>
+  </div>
+
+  <div class="card summary">
+    <div class="label"><span>評価の集計</span><button class="link" id="settingsBtn" style="margin:0">⚙ 投票の設定</button></div>
+    <div id="summary"><span class="meta">まだ投票はありません</span></div>
   </div>
 </div>
 
@@ -61,12 +78,16 @@
 const START_HOUR = 9;   // 再生開始（端末の時刻）
 const END_HOUR   = 21;  // 再生終了
 const LIST_URL   = 'today.json';
+const REPO       = 'yt-bgm-temp/bgm';   // 投票の保存先
+const VOTES_PATH = 'votes.json';
+const TOKEN_KEY  = 'bgm_github_token';
 
 // ===== 状態 =====
 let player = null, playerReady = false;
-let tracks = [], index = 0, errorStreak = 0;
+let tracks = [], index = 0, errorStreak = 0, listDate = '';
 let isPlaying = false, override = false, userStarted = false;
 let wakeLock = null, startCheckTimer = null;
+let votes = { tracks: {} };
 
 const $ = (id) => document.getElementById(id);
 const ID_RE = /^[A-Za-z0-9_-]{11}$/;
@@ -75,8 +96,13 @@ function inHours(d = new Date()) {
   const h = d.getHours();
   return h >= START_HOUR && h < END_HOUR;
 }
-
 function setStatus(msg) { $('status').textContent = msg || ''; }
+function label(t) { return t ? (t.title || t.id) + (t.artist ? ' / ' + t.artist : '') : '—'; }
+
+// ===== ブラウザ保存（使えない環境でも落ちないように） =====
+function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+function lsDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
 
 // ===== リストの読み込み =====
 async function loadList() {
@@ -87,11 +113,15 @@ async function loadList() {
     const valid = (Array.isArray(data.tracks) ? data.tracks : [])
       .filter(t => t && typeof t.id === 'string' && ID_RE.test(t.id));
     if (valid.length === 0) throw new Error('有効な曲がありません');
+    const changed = data.date !== listDate;
     tracks = valid;
+    listDate = data.date || '';
+    markRemoved();
+    if (changed) index = 0;
     $('theme').textContent = data.theme ? '今日のBGM：' + data.theme : '今日のBGM';
+    $('date').textContent = listDate;
     const today = new Date().toLocaleDateString('sv-SE'); // YYYY-MM-DD
-    $('date').textContent = data.date || '';
-    if (data.date && data.date !== today) setStatus('※今日のリストがまだ届いていないため、' + data.date + ' のリストを流しています');
+    if (listDate && listDate < today) setStatus('※今日のリストがまだ届いていないため、' + listDate + ' のリストを流しています');
     renderList();
     return true;
   } catch (e) {
@@ -100,20 +130,74 @@ async function loadList() {
   }
 }
 
+function myVote(id) { return lsGet('vote:' + listDate + ':' + id); }
+
+// 🚫が付いた曲（自分の今日の投票、または集計で🚫1以上）は再生しない
+function markRemoved() {
+  tracks.forEach(t => {
+    const v = (votes.tracks || {})[t.id];
+    t.removed = myVote(t.id) === 'remove' || !!(v && (v.remove || 0) > 0 && !(myVote(t.id) === 'good'));
+  });
+}
+
 function renderList() {
   const ol = $('list');
   ol.textContent = '';
   tracks.forEach((t, i) => {
     const li = document.createElement('li');
-    li.textContent = (t.title || t.id) + (t.artist ? ' / ' + t.artist : '');
-    if (i === index) li.className = 'current';
+    li.className = 'track';
+    if (i === index && isPlaying) li.classList.add('current');
     if (t.failed) li.classList.add('failed');
+    if (t.removed) li.classList.add('removed');
+
+    const b = document.createElement('button');
+    b.className = 't';
+    b.textContent = t.title || t.id;
+    if (t.artist) { const s = document.createElement('small'); s.textContent = t.artist; b.appendChild(s); }
+    b.addEventListener('click', () => playIndex(i));
+    li.appendChild(b);
+
+    const v = votes.tracks[t.id] || {};
+    const mine = myVote(t.id);
+    const box = document.createElement('div');
+    box.className = 'votes';
+    const g = document.createElement('button');
+    g.className = 'vb good' + (mine === 'good' ? ' on' : '');
+    g.textContent = '👍 ' + (v.good || 0);
+    g.addEventListener('click', () => vote(i, 'good'));
+    const r = document.createElement('button');
+    r.className = 'vb bad' + (mine === 'remove' ? ' on' : '');
+    r.textContent = '🚫 ' + (v.remove || 0);
+    r.addEventListener('click', () => vote(i, 'remove'));
+    box.appendChild(g); box.appendChild(r);
+    li.appendChild(box);
     ol.appendChild(li);
   });
-  const cur = tracks[index], nxt = tracks[(index + 1) % tracks.length];
-  $('now').textContent = isPlaying && cur ? (cur.title || cur.id) + (cur.artist ? ' / ' + cur.artist : '') : '—';
-  $('next').textContent = nxt ? (nxt.title || nxt.id) + (nxt.artist ? ' / ' + nxt.artist : '') : '—';
-  $('appLink').href = 'https://www.youtube.com/watch_videos?video_ids=' + tracks.map(t => t.id).join(',');
+  $('now').textContent = isPlaying ? label(tracks[index]) : '—';
+  const n = nextPlayableIndex(index);
+  $('next').textContent = n === -1 ? '—' : label(tracks[n]);
+  $('appLink').href = 'https://www.youtube.com/watch_videos?video_ids=' + tracks.filter(t => !t.removed).map(t => t.id).join(',');
+}
+
+function renderSummary() {
+  const all = Object.entries(votes.tracks || {}).map(([id, v]) => Object.assign({ id }, v));
+  const liked = all.filter(v => (v.good || 0) > 0).sort((a, b) => (b.good || 0) - (a.good || 0)).slice(0, 10);
+  const removed = all.filter(v => (v.remove || 0) > 0);
+  const box = $('summary');
+  box.textContent = '';
+  if (liked.length === 0 && removed.length === 0) {
+    const s = document.createElement('span'); s.className = 'meta'; s.textContent = 'まだ投票はありません'; box.appendChild(s);
+    return;
+  }
+  const section = (title, items, fmt) => {
+    if (items.length === 0) return;
+    const h = document.createElement('h3'); h.textContent = title; box.appendChild(h);
+    const ul = document.createElement('ul');
+    items.forEach(v => { const li = document.createElement('li'); li.textContent = fmt(v); ul.appendChild(li); });
+    box.appendChild(ul);
+  };
+  section('👍 良かった曲（上位10）', liked, v => label(v) + '　👍' + v.good);
+  section('🚫 外す曲（今後は選ばれません）', removed, v => label(v) + '　🚫' + v.remove);
 }
 
 // ===== YouTube プレイヤー =====
@@ -134,17 +218,28 @@ function playCurrent() {
   renderList();
 }
 
+// 曲名タップ：その曲から再生
+function playIndex(i) {
+  if (!playerReady || !tracks[i]) return;
+  userStarted = true;
+  if (!inHours()) override = true;
+  tracks[i].failed = false;
+  index = i;
+  playCurrent();
+  armStartCheck();
+}
+
 function onStateChange(e) {
   if (e.data === YT.PlayerState.PLAYING) {
     isPlaying = true; errorStreak = 0;
     clearTimeout(startCheckTimer);
-    if (!$('status').textContent.startsWith('※')) setStatus('');
+    if ($('status').textContent.startsWith('再生が始まらない')) setStatus('');
     requestWakeLock();
     renderList(); updateButton();
   } else if (e.data === YT.PlayerState.ENDED) {
     next();
   } else if (e.data === YT.PlayerState.PAUSED) {
-    isPlaying = false; updateButton();
+    isPlaying = false; renderList(); updateButton();
   }
 }
 
@@ -160,12 +255,26 @@ function onError() {
   next();
 }
 
+// 外した曲を飛ばして次の曲の番号を返す（無ければ -1）
+function nextPlayableIndex(from) {
+  for (let k = 1; k <= tracks.length; k++) {
+    const j = (from + k) % tracks.length;
+    if (!tracks[j].removed) return j;
+  }
+  return -1;
+}
+
 async function next() {
-  index++;
-  if (index >= tracks.length) {
-    index = 0;
+  const j = nextPlayableIndex(index);
+  if (j === -1) { isPlaying = false; setStatus('流せる曲がありません。'); updateButton(); return; }
+  if (j <= index) {
     // 1周したらリストを読み直す（朝の更新を取り込む）
+    const before = listDate;
     await loadList();
+    index = (listDate !== before) ? 0 : j;
+    if (tracks[index] && tracks[index].removed) { const k = nextPlayableIndex(index); if (k !== -1) index = k; }
+  } else {
+    index = j;
   }
   if (!inHours() && !override) { stopForTime(); return; }
   playCurrent();
@@ -181,19 +290,132 @@ function updateButton() {
   else b.textContent = '▶ 今日のBGMを再生';
 }
 
+function armStartCheck() {
+  clearTimeout(startCheckTimer);
+  startCheckTimer = setTimeout(() => {
+    if (!isPlaying) setStatus('再生が始まらない場合は、上の動画を直接タップしてください。');
+  }, 3000);
+}
+
 $('playBtn').addEventListener('click', () => {
   if (isPlaying) { player.pauseVideo(); return; }
   userStarted = true;
   override = !inHours();
   const state = player.getPlayerState ? player.getPlayerState() : -1;
   if (state === YT.PlayerState.PAUSED) player.playVideo();
-  else playCurrent();
-  // iPhoneで再生が始まらない場合の案内
-  clearTimeout(startCheckTimer);
-  startCheckTimer = setTimeout(() => {
-    if (!isPlaying) setStatus('再生が始まらない場合は、上の動画を直接タップしてください。');
-  }, 3000);
+  else {
+    if (tracks[index] && tracks[index].removed) { const k = nextPlayableIndex(index); if (k !== -1) index = k; }
+    playCurrent();
+  }
+  armStartCheck();
 });
+
+// ===== 投票（GitHubの votes.json に記録） =====
+function token() { return lsGet(TOKEN_KEY); }
+
+function b64encodeUtf8(s) {
+  const bytes = new TextEncoder().encode(s);
+  let bin = '';
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin);
+}
+function b64decodeUtf8(b) {
+  const bin = atob(b.replace(/\n/g, ''));
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new TextDecoder().decode(bytes);
+}
+
+async function ghGetVotes() {
+  const res = await fetch('https://api.github.com/repos/' + REPO + '/contents/' + VOTES_PATH + '?t=' + Date.now(), {
+    headers: { 'Authorization': 'Bearer ' + token(), 'Accept': 'application/vnd.github+json' }, cache: 'no-store'
+  });
+  if (res.status === 404) return { data: { tracks: {} }, sha: null };
+  if (res.status === 401 || res.status === 403) throw new Error('トークンが無効か、権限が足りません');
+  if (!res.ok) throw new Error('読み込み失敗（HTTP ' + res.status + '）');
+  const j = await res.json();
+  let data;
+  try { data = JSON.parse(b64decodeUtf8(j.content)); } catch (e) { data = { tracks: {} }; }
+  if (!data.tracks) data.tracks = {};
+  return { data, sha: j.sha };
+}
+
+async function ghPutVotes(data, sha, message) {
+  const body = { message, content: b64encodeUtf8(JSON.stringify(data, null, 2) + '\n') };
+  if (sha) body.sha = sha;
+  const res = await fetch('https://api.github.com/repos/' + REPO + '/contents/' + VOTES_PATH, {
+    method: 'PUT',
+    headers: { 'Authorization': 'Bearer ' + token(), 'Accept': 'application/vnd.github+json', 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
+  });
+  if (res.status === 409 || res.status === 422) return false; // 同時更新：読み直してやり直す
+  if (res.status === 401 || res.status === 403) throw new Error('トークンが無効か、権限が足りません');
+  if (!res.ok) throw new Error('保存失敗（HTTP ' + res.status + '）');
+  return true;
+}
+
+async function loadVotes() {
+  try {
+    if (token()) {
+      votes = (await ghGetVotes()).data;
+    } else {
+      const res = await fetch(VOTES_PATH + '?t=' + Date.now(), { cache: 'no-store' });
+      if (res.ok) { const d = await res.json(); votes = d && d.tracks ? d : { tracks: {} }; }
+    }
+  } catch (e) { /* 集計が読めなくても再生は続ける */ }
+  markRemoved();
+  renderList(); renderSummary();
+}
+
+async function vote(i, kind) {
+  const t = tracks[i];
+  if (!t) return;
+  if (!token()) { openSettings(); if (!token()) return; }
+  const prev = myVote(t.id);
+  if (prev === kind) { setStatus('この曲には今日すでに投票済みです。'); return; }
+  const today = new Date().toLocaleDateString('sv-SE');
+  try {
+    let saved = false;
+    for (let attempt = 0; attempt < 3 && !saved; attempt++) {
+      const { data, sha } = await ghGetVotes();
+      const v = data.tracks[t.id] || { title: t.title || '', artist: t.artist || '', good: 0, remove: 0 };
+      if (prev === 'good') v.good = Math.max(0, (v.good || 0) - 1);
+      if (prev === 'remove') v.remove = Math.max(0, (v.remove || 0) - 1);
+      if (kind === 'good') v.good = (v.good || 0) + 1;
+      if (kind === 'remove') v.remove = (v.remove || 0) + 1;
+      v.title = t.title || v.title; v.artist = t.artist || v.artist; v.last = today;
+      data.tracks[t.id] = v;
+      saved = await ghPutVotes(data, sha, (kind === 'good' ? '👍 ' : '🚫 ') + label(t));
+      if (saved) votes = data;
+    }
+    if (!saved) throw new Error('保存が混み合っています。少し待ってもう一度押してください');
+    lsSet('vote:' + listDate + ':' + t.id, kind);
+    if (kind === 'remove') {
+      t.removed = true;
+      setStatus('「' + (t.title || t.id) + '」を外しました。今後の選曲にも反映されます。');
+      if (i === index && isPlaying) next();
+    } else {
+      t.removed = false;
+      setStatus('「' + (t.title || t.id) + '」に👍を記録しました。');
+    }
+  } catch (e) {
+    setStatus('投票できませんでした：' + e.message);
+  }
+  renderList(); renderSummary();
+}
+
+function openSettings() {
+  const cur = token();
+  const msg = 'GitHubの個人用アクセストークン（bgmリポジトリの Contents: Read and write）を貼り付けてください。\n' +
+              (cur ? '空欄でOKを押すと、保存済みのトークンを削除します。' : 'この端末のブラウザにだけ保存されます。');
+  const v = window.prompt(msg, '');
+  if (v === null) return;
+  if (v.trim() === '') { if (cur) { lsDel(TOKEN_KEY); setStatus('トークンを削除しました。'); } return; }
+  lsSet(TOKEN_KEY, v.trim());
+  setStatus('トークンを保存しました。');
+  loadVotes();
+}
+$('settingsBtn').addEventListener('click', openSettings);
 
 // ===== 時間管理 =====
 function stopForTime() {
@@ -231,7 +453,7 @@ document.addEventListener('visibilitychange', () => {
 });
 
 // ===== 起動 =====
-loadList().then(updateButton);
+loadList().then(() => { updateButton(); loadVotes(); });
 const s = document.createElement('script');
 s.src = 'https://www.youtube.com/iframe_api';
 document.head.appendChild(s);
