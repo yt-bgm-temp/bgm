@@ -1,9 +1,22 @@
 {
-  "date": "2026-12-13",
-  "theme": "テスト用リスト",
+  "date": "2026-12-14",
+  "theme": "Lo-fi / Chill",
   "tracks": [
-    { "id": "ZRtdQ81jPUQ", "title": "アイドル", "artist": "YOASOBI" },
-    { "id": "QjrkrVmC-8M", "title": "ライラック", "artist": "Mrs. GREEN APPLE" },
-    { "id": "shZyg5VFI1Y", "title": "Biri-Biri", "artist": "YOASOBI" }
+    { "id": "XnFOucmKlXA", "title": "aruarian dance", "artist": "Nujabes" },
+    { "id": "2guSiZWPPpU", "title": "Three Degrees Summer", "artist": "Philanthrope & Psalm Trees" },
+    { "id": "kBGBybrkttA", "title": "Ylang Ylang", "artist": "FKJ" },
+    { "id": "NdJHvUTWx6c", "title": "South Of The River", "artist": "Tom Misch" },
+    { "id": "1P5BSm_oFJg", "title": "Snowman (Lofi Girl Music Video)", "artist": "WYS" },
+    { "id": "lo4KMGiy--Y", "title": "So We Won't Forget", "artist": "Khruangbin" },
+    { "id": "2wK27xW4OFI", "title": "reflection eternal", "artist": "Nujabes" },
+    { "id": "jfDYJ3DAIAk", "title": "Céleste", "artist": "Psalm Trees x Guillaume Muschalle" },
+    { "id": "9Gq9N-sPdYg", "title": "Vibin' Out with ((( O )))", "artist": "FKJ" },
+    { "id": "2pPwX-BPu6M", "title": "August Again (Live from Stones Throw Studios)", "artist": "Kiefer" },
+    { "id": "DUzEYcR2VtM", "title": "Movie", "artist": "Tom Misch" },
+    { "id": "KrIbKzLc_t4", "title": "tubed [drum please!!!]", "artist": "Tsutchie" },
+    { "id": "QTwgW7rKE4I", "title": "Kumomi", "artist": "Nujabes" },
+    { "id": "szQdvAzGNwE", "title": "Tadow", "artist": "Masego & FKJ" },
+    { "id": "o-llwv4pLrg", "title": "Tidal Wave", "artist": "Tom Misch & Yussef Dayes" },
+    { "id": "V4iWO73zPL4", "title": "Christmas Time Is Here", "artist": "Khruangbin" }
   ]
 }
