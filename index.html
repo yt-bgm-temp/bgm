@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>今日のBGM</title>
+<style>
+  :root { --bg:#0f1115; --card:#1a1d24; --text:#e8e9ec; --muted:#9aa0ab; --accent:#4f8cff; --warn:#ffb454; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text);
+         font-family:-apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif;
+         padding: max(16px, env(safe-area-inset-top)) 16px 32px; }
+  .wrap { max-width: 720px; margin: 0 auto; }
+  header { display:flex; justify-content:space-between; align-items:baseline; gap:8px; margin-bottom:12px; }
+  h1 { font-size: 20px; margin:0; }
+  .meta { color:var(--muted); font-size:13px; }
+  .player { position:relative; width:100%; aspect-ratio:16/9; background:#000; border-radius:12px; overflow:hidden; }
+  .player > div, .player iframe { position:absolute; inset:0; width:100%; height:100%; }
+  #playBtn { display:block; width:100%; margin:14px 0; padding:18px; font-size:18px; font-weight:600;
+             border:0; border-radius:12px; background:var(--accent); color:#fff; }
+  #playBtn:disabled { opacity:.5; }
+  .card { background:var(--card); border-radius:12px; padding:14px; margin-top:12px; }
+  .label { color:var(--muted); font-size:12px; margin-bottom:4px; }
+  .now { font-size:17px; font-weight:600; }
+  #status { color:var(--warn); font-size:14px; min-height:1.2em; margin-top:8px; }
+  ol { margin:0; padding-left:22px; }
+  li { padding:4px 0; color:var(--muted); }
+  li.current { color:var(--text); font-weight:600; }
+  li.failed { text-decoration: line-through; }
+  a.applink { display:inline-block; margin-top:10px; color:var(--accent); font-size:14px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1 id="theme">今日のBGM</h1>
+    <span class="meta" id="date"></span>
+  </header>
+
+  <div class="player"><div id="player"></div></div>
+  <button id="playBtn" disabled>読み込み中…</button>
+  <div id="status"></div>
+
+  <div class="card">
+    <div class="label">再生中</div>
+    <div class="now" id="now">—</div>
+    <div class="label" style="margin-top:10px">次の曲</div>
+    <div id="next">—</div>
+  </div>
+
+  <div class="card">
+    <div class="label">今日のリスト</div>
+    <ol id="list"></ol>
+    <a class="applink" id="appLink" href="#">YouTubeアプリで連続再生する（非公式URL）</a>
+  </div>
+</div>
+
+<script>
+// ===== 設定 =====
+const START_HOUR = 9;   // 再生開始（端末の時刻）
+const END_HOUR   = 21;  // 再生終了
+const LIST_URL   = 'today.json';
+
+// ===== 状態 =====
+let player = null, playerReady = false;
+let tracks = [], index = 0, errorStreak = 0;
+let isPlaying = false, override = false, userStarted = false;
+let wakeLock = null, startCheckTimer = null;
+
+const $ = (id) => document.getElementById(id);
+const ID_RE = /^[A-Za-z0-9_-]{11}$/;
+
+function inHours(d = new Date()) {
+  const h = d.getHours();
+  return h >= START_HOUR && h < END_HOUR;
+}
+
+function setStatus(msg) { $('status').textContent = msg || ''; }
+
+// ===== リストの読み込み =====
+async function loadList() {
+  try {
+    const res = await fetch(LIST_URL + '?t=' + Date.now(), { cache: 'no-store' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    const valid = (Array.isArray(data.tracks) ? data.tracks : [])
+      .filter(t => t && typeof t.id === 'string' && ID_RE.test(t.id));
+    if (valid.length === 0) throw new Error('有効な曲がありません');
+    tracks = valid;
+    $('theme').textContent = data.theme ? '今日のBGM：' + data.theme : '今日のBGM';
+    const today = new Date().toLocaleDateString('sv-SE'); // YYYY-MM-DD
+    $('date').textContent = data.date || '';
+    if (data.date && data.date !== today) setStatus('※今日のリストがまだ届いていないため、' + data.date + ' のリストを流しています');
+    renderList();
+    return true;
+  } catch (e) {
+    if (tracks.length === 0) setStatus('リストを読み込めませんでした（' + e.message + '）');
+    return false;
+  }
+}
+
+function renderList() {
+  const ol = $('list');
+  ol.textContent = '';
+  tracks.forEach((t, i) => {
+    const li = document.createElement('li');
+    li.textContent = (t.title || t.id) + (t.artist ? ' / ' + t.artist : '');
+    if (i === index) li.className = 'current';
+    if (t.failed) li.classList.add('failed');
+    ol.appendChild(li);
+  });
+  const cur = tracks[index], nxt = tracks[(index + 1) % tracks.length];
+  $('now').textContent = isPlaying && cur ? (cur.title || cur.id) + (cur.artist ? ' / ' + cur.artist : '') : '—';
+  $('next').textContent = nxt ? (nxt.title || nxt.id) + (nxt.artist ? ' / ' + nxt.artist : '') : '—';
+  $('appLink').href = 'https://www.youtube.com/watch_videos?video_ids=' + tracks.map(t => t.id).join(',');
+}
+
+// ===== YouTube プレイヤー =====
+function onYouTubeIframeAPIReady() {
+  player = new YT.Player('player', {
+    playerVars: { playsinline: 1, rel: 0 },
+    events: {
+      onReady: () => { playerReady = true; updateButton(); },
+      onStateChange: onStateChange,
+      onError: onError
+    }
+  });
+}
+
+function playCurrent() {
+  if (!playerReady || tracks.length === 0) return;
+  player.loadVideoById(tracks[index].id);
+  renderList();
+}
+
+function onStateChange(e) {
+  if (e.data === YT.PlayerState.PLAYING) {
+    isPlaying = true; errorStreak = 0;
+    clearTimeout(startCheckTimer);
+    if (!$('status').textContent.startsWith('※')) setStatus('');
+    requestWakeLock();
+    renderList(); updateButton();
+  } else if (e.data === YT.PlayerState.ENDED) {
+    next();
+  } else if (e.data === YT.PlayerState.PAUSED) {
+    isPlaying = false; updateButton();
+  }
+}
+
+function onError() {
+  if (tracks[index]) tracks[index].failed = true;
+  errorStreak++;
+  if (errorStreak >= tracks.length) {
+    isPlaying = false;
+    setStatus('再生できる動画がありませんでした。リストを確認してください。');
+    updateButton();
+    return;
+  }
+  next();
+}
+
+async function next() {
+  index++;
+  if (index >= tracks.length) {
+    index = 0;
+    // 1周したらリストを読み直す（朝の更新を取り込む）
+    await loadList();
+  }
+  if (!inHours() && !override) { stopForTime(); return; }
+  playCurrent();
+}
+
+// ===== 再生ボタン =====
+function updateButton() {
+  const b = $('playBtn');
+  if (!playerReady || tracks.length === 0) { b.disabled = true; b.textContent = '読み込み中…'; return; }
+  b.disabled = false;
+  if (isPlaying) b.textContent = '⏸ 一時停止';
+  else if (!inHours()) b.textContent = '▶ 時間外ですが再生する';
+  else b.textContent = '▶ 今日のBGMを再生';
+}
+
+$('playBtn').addEventListener('click', () => {
+  if (isPlaying) { player.pauseVideo(); return; }
+  userStarted = true;
+  override = !inHours();
+  const state = player.getPlayerState ? player.getPlayerState() : -1;
+  if (state === YT.PlayerState.PAUSED) player.playVideo();
+  else playCurrent();
+  // iPhoneで再生が始まらない場合の案内
+  clearTimeout(startCheckTimer);
+  startCheckTimer = setTimeout(() => {
+    if (!isPlaying) setStatus('再生が始まらない場合は、上の動画を直接タップしてください。');
+  }, 3000);
+});
+
+// ===== 時間管理 =====
+function stopForTime() {
+  if (player && playerReady) player.stopVideo();
+  isPlaying = false;
+  setStatus('本日の再生時間（' + START_HOUR + '時〜' + END_HOUR + '時）は終了しました。');
+  releaseWakeLock();
+  renderList(); updateButton();
+}
+
+setInterval(async () => {
+  if (isPlaying && !inHours() && !override) stopForTime();
+  if (inHours()) {
+    override = false;
+    // ページを開いたまま翌朝になった場合、再生を試みる
+    if (userStarted && !isPlaying && playerReady && new Date().getHours() === START_HOUR && new Date().getMinutes() === 0) {
+      await loadList(); index = 0; playCurrent();
+    }
+  }
+  updateButton();
+}, 30000);
+
+// ===== 画面を消さない（対応ブラウザのみ） =====
+async function requestWakeLock() {
+  try {
+    if ('wakeLock' in navigator && !wakeLock) {
+      wakeLock = await navigator.wakeLock.request('screen');
+      wakeLock.addEventListener('release', () => { wakeLock = null; });
+    }
+  } catch (e) { /* 非対応・拒否時は何もしない */ }
+}
+function releaseWakeLock() { if (wakeLock) { wakeLock.release(); wakeLock = null; } }
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && isPlaying) requestWakeLock();
+});
+
+// ===== 起動 =====
+loadList().then(updateButton);
+const s = document.createElement('script');
+s.src = 'https://www.youtube.com/iframe_api';
+document.head.appendChild(s);
+</script>
+</body>
+</html>
