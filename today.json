@@ -3,69 +3,84 @@
   "theme": "Lo-fi / Chill",
   "tracks": [
     {
-      "id": "XnFOucmKlXA",
-      "title": "aruarian dance",
+      "id": "yPl5BaZ4crs",
+      "title": "Spiral",
       "artist": "Nujabes"
     },
     {
-      "id": "2guSiZWPPpU",
-      "title": "Three Degrees Summer",
-      "artist": "Philanthrope & Psalm Trees"
+      "id": "3RIVsqlSFmQ",
+      "title": "Humility Piece",
+      "artist": "Psalm Trees"
     },
     {
-      "id": "kBGBybrkttA",
-      "title": "Ylang Ylang",
-      "artist": "FKJ"
-    },
-    {
-      "id": "NdJHvUTWx6c",
-      "title": "South Of The River",
-      "artist": "Tom Misch"
-    },
-    {
-      "id": "1P5BSm_oFJg",
-      "title": "Snowman (Lofi Girl Music Video)",
-      "artist": "WYS"
-    },
-    {
-      "id": "lo4KMGiy--Y",
-      "title": "So We Won't Forget",
+      "id": "fuJq7o7w1Gc",
+      "title": "Two Fish And An Elephant",
       "artist": "Khruangbin"
     },
     {
-      "id": "2wK27xW4OFI",
-      "title": "reflection eternal",
+      "id": "7qnUm2RthCE",
+      "title": "Skating",
+      "artist": "Vince Guaraldi Trio"
+    },
+    {
+      "id": "EXWOJvlDwbU",
+      "title": "Disco Yes (feat. Poppy Ajudha)",
+      "artist": "Tom Misch"
+    },
+    {
+      "id": "61A6GgGZLtY",
+      "title": "CHILL TOWN original",
+      "artist": "CHILL TOWN"
+    },
+    {
+      "id": "wmNyN1XN9-8",
+      "title": "Cabin in the Woods",
+      "artist": "Philanthrope"
+    },
+    {
+      "id": "RS93wugals0",
+      "title": "Letter from Yokosuka",
       "artist": "Nujabes"
     },
     {
-      "id": "jfDYJ3DAIAk",
-      "title": "Céleste",
-      "artist": "Psalm Trees x Guillaume Muschalle"
-    },
-    {
-      "id": "9Gq9N-sPdYg",
-      "title": "Vibin' Out with ((( O )))",
-      "artist": "FKJ"
-    },
-    {
-      "id": "2pPwX-BPu6M",
-      "title": "August Again (Live from Stones Throw Studios)",
+      "id": "SL0fXKNAd2c",
+      "title": "Be Encouraged",
       "artist": "Kiefer"
     },
     {
-      "id": "DUzEYcR2VtM",
-      "title": "Movie",
+      "id": "gk40wQHtR2o",
+      "title": "White Gloves",
+      "artist": "Khruangbin"
+    },
+    {
+      "id": "0stzM_auXko",
+      "title": "Christmas Is Coming",
+      "artist": "Vince Guaraldi Trio"
+    },
+    {
+      "id": "PfgS405CdXk",
+      "title": "Everything Fades To Blue",
+      "artist": "Sleepy Fish"
+    },
+    {
+      "id": "WF34N4gJAKE",
+      "title": "Cirrus",
+      "artist": "Bonobo"
+    },
+    {
+      "id": "4QLYXPto0w4",
+      "title": "Beautiful Escape (feat. Zak Abel)",
       "artist": "Tom Misch"
     },
     {
-      "id": "o-llwv4pLrg",
-      "title": "Tidal Wave",
-      "artist": "Tom Misch & Yussef Dayes"
+      "id": "4XMQ_IkErYg",
+      "title": "Horizon",
+      "artist": "Nujabes"
     },
     {
-      "id": "V4iWO73zPL4",
-      "title": "Christmas Time Is Here",
-      "artist": "Khruangbin"
+      "id": "b87HmdVYMCM",
+      "title": "Linus And Lucy",
+      "artist": "Vince Guaraldi Trio"
     }
   ]
 }
