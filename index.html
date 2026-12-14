@@ -37,9 +37,8 @@
   .vb { border:1px solid #333845; background:none; color:var(--muted); border-radius:8px; padding:6px 8px; font-size:13px; min-width:52px; }
   .vb.good.on { border-color:var(--good); color:var(--good); }
   .vb.bad.on  { border-color:var(--bad);  color:var(--bad); }
-  .summary h3 { font-size:13px; color:var(--muted); margin:10px 0 4px; font-weight:600; }
-  .summary ul { margin:0; padding-left:18px; font-size:14px; }
-  .summary li { padding:2px 0; }
+  .footer { text-align:right; margin-top:14px; }
+  .footer .link { color:var(--muted); font-size:12px; margin:0; }
   a.applink, button.link { display:inline-block; margin-top:10px; color:var(--accent); font-size:14px; background:none; border:0; padding:0; }
 </style>
 </head>
@@ -67,10 +66,8 @@
     <a class="applink" id="appLink" href="#">YouTubeアプリで連続再生する（非公式URL）</a>
   </div>
 
-  <div class="card summary">
-    <div class="label"><span>評価の集計</span><button class="link" id="settingsBtn" style="margin:0">⚙ 投票の設定</button></div>
-    <div id="summary"><span class="meta">まだ投票はありません</span></div>
-  </div>
+  <div class="footer"><button class="link" id="settingsBtn">⚙ 投票の設定</button></div>
+</div>
 </div>
 
 <script>
@@ -177,27 +174,6 @@ function renderList() {
   const n = nextPlayableIndex(index);
   $('next').textContent = n === -1 ? '—' : label(tracks[n]);
   $('appLink').href = 'https://www.youtube.com/watch_videos?video_ids=' + tracks.filter(t => !t.removed).map(t => t.id).join(',');
-}
-
-function renderSummary() {
-  const all = Object.entries(votes.tracks || {}).map(([id, v]) => Object.assign({ id }, v));
-  const liked = all.filter(v => (v.good || 0) > 0).sort((a, b) => (b.good || 0) - (a.good || 0)).slice(0, 10);
-  const removed = all.filter(v => (v.remove || 0) > 0);
-  const box = $('summary');
-  box.textContent = '';
-  if (liked.length === 0 && removed.length === 0) {
-    const s = document.createElement('span'); s.className = 'meta'; s.textContent = 'まだ投票はありません'; box.appendChild(s);
-    return;
-  }
-  const section = (title, items, fmt) => {
-    if (items.length === 0) return;
-    const h = document.createElement('h3'); h.textContent = title; box.appendChild(h);
-    const ul = document.createElement('ul');
-    items.forEach(v => { const li = document.createElement('li'); li.textContent = fmt(v); ul.appendChild(li); });
-    box.appendChild(ul);
-  };
-  section('👍 良かった曲（上位10）', liked, v => label(v) + '　👍' + v.good);
-  section('🚫 外す曲（今後は選ばれません）', removed, v => label(v) + '　🚫' + v.remove);
 }
 
 // ===== YouTube プレイヤー =====
@@ -364,7 +340,7 @@ async function loadVotes() {
     }
   } catch (e) { /* 集計が読めなくても再生は続ける */ }
   markRemoved();
-  renderList(); renderSummary();
+  renderList();
 }
 
 async function vote(i, kind) {
@@ -401,7 +377,7 @@ async function vote(i, kind) {
   } catch (e) {
     setStatus('投票できませんでした：' + e.message);
   }
-  renderList(); renderSummary();
+  renderList();
 }
 
 function openSettings() {
