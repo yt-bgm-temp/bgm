@@ -1,86 +1,96 @@
 {
-  "date": "2026-12-14",
-  "theme": "Lo-fi / Chill",
+  "date": "2026-12-15",
+  "theme": "Jazz",
   "tracks": [
     {
-      "id": "yPl5BaZ4crs",
-      "title": "Spiral",
-      "artist": "Nujabes"
-    },
-    {
-      "id": "3RIVsqlSFmQ",
-      "title": "Humility Piece",
-      "artist": "Psalm Trees"
-    },
-    {
-      "id": "fuJq7o7w1Gc",
-      "title": "Two Fish And An Elephant",
-      "artist": "Khruangbin"
-    },
-    {
-      "id": "7qnUm2RthCE",
-      "title": "Skating",
-      "artist": "Vince Guaraldi Trio"
-    },
-    {
-      "id": "EXWOJvlDwbU",
-      "title": "Disco Yes (feat. Poppy Ajudha)",
-      "artist": "Tom Misch"
-    },
-    {
-      "id": "61A6GgGZLtY",
-      "title": "CHILL TOWN original",
-      "artist": "CHILL TOWN"
-    },
-    {
-      "id": "wmNyN1XN9-8",
-      "title": "Cabin in the Woods",
-      "artist": "Philanthrope"
-    },
-    {
-      "id": "RS93wugals0",
-      "title": "Letter from Yokosuka",
-      "artist": "Nujabes"
-    },
-    {
-      "id": "SL0fXKNAd2c",
-      "title": "Be Encouraged",
-      "artist": "Kiefer"
-    },
-    {
-      "id": "gk40wQHtR2o",
-      "title": "White Gloves",
-      "artist": "Khruangbin"
-    },
-    {
-      "id": "0stzM_auXko",
-      "title": "Christmas Is Coming",
-      "artist": "Vince Guaraldi Trio"
-    },
-    {
-      "id": "PfgS405CdXk",
-      "title": "Everything Fades To Blue",
-      "artist": "Sleepy Fish"
-    },
-    {
-      "id": "WF34N4gJAKE",
-      "title": "Cirrus",
-      "artist": "Bonobo"
-    },
-    {
-      "id": "4QLYXPto0w4",
-      "title": "Beautiful Escape (feat. Zak Abel)",
-      "artist": "Tom Misch"
-    },
-    {
-      "id": "4XMQ_IkErYg",
-      "title": "Horizon",
-      "artist": "Nujabes"
-    },
-    {
-      "id": "b87HmdVYMCM",
+      "id": "icIWLaZeXR4",
       "title": "Linus And Lucy",
       "artist": "Vince Guaraldi Trio"
+    },
+    {
+      "id": "wyNHkufDfFU",
+      "title": "Waltz For Debby (Live, 1973)",
+      "artist": "Bill Evans"
+    },
+    {
+      "id": "bNRqzfhck48",
+      "title": "The Girl From Ipanema",
+      "artist": "Stan Getz & João Gilberto"
+    },
+    {
+      "id": "tO4dxvguQDk",
+      "title": "Don't Know Why",
+      "artist": "Norah Jones"
+    },
+    {
+      "id": "K5-yUUE6_oo",
+      "title": "Cantaloupe Island",
+      "artist": "Herbie Hancock"
+    },
+    {
+      "id": "eJ2OWo0wfiU",
+      "title": "Let It Snow! Let It Snow! Let It Snow!",
+      "artist": "Ella Fitzgerald"
+    },
+    {
+      "id": "xqwZJwakaIk",
+      "title": "It Could Happen To You",
+      "artist": "Chet Baker"
+    },
+    {
+      "id": "s0lCzYLFT4U",
+      "title": "Bumpin' On Sunset",
+      "artist": "Wes Montgomery"
+    },
+    {
+      "id": "ptiK8U4WlSc",
+      "title": "Michi Teyu Ku (Overflowing)",
+      "artist": "藤井風"
+    },
+    {
+      "id": "JGqzKmp_5Bg",
+      "title": "Wave",
+      "artist": "Antonio Carlos Jobim"
+    },
+    {
+      "id": "HUBuSzlDwzI",
+      "title": "Speak Low",
+      "artist": "Bill Evans Trio"
+    },
+    {
+      "id": "UBN8pfpih6s",
+      "title": "Cheek To Cheek",
+      "artist": "Ella Fitzgerald & Louis Armstrong"
+    },
+    {
+      "id": "npKGdsiQz9Q",
+      "title": "Desafinado",
+      "artist": "Stan Getz & Charlie Byrd"
+    },
+    {
+      "id": "Z25ZQappBLk",
+      "title": "Christmas Time Is Here (Instrumental)",
+      "artist": "Vince Guaraldi Trio"
+    },
+    {
+      "id": "ylGjvwXV3HA",
+      "title": "Chitlins Con Carne",
+      "artist": "Kenny Burrell"
+    },
+    {
+      "id": "pLZfhHW98Os",
+      "title": "Let's Face The Music And Dance",
+      "artist": "Diana Krall"
+    },
+    {
+      "id": "Z0e2G32f3IU",
+      "title": "Poinciana (Live At The Pershing, Chicago, 1958)",
+      "artist": "Ahmad Jamal"
+    },
+    {
+      "id": "IZ5IZcbX_OM",
+      "title": "So What",
+      "artist": "Miles Davis"
     }
   ]
 }
