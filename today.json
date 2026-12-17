@@ -1,86 +1,81 @@
 {
-  "date": "2026-12-17",
-  "theme": "Café Music & Acoustic",
+  "date": "2026-12-18",
+  "theme": "Pop",
   "tracks": [
     {
-      "id": "T_lC2O1oIew",
-      "title": "Plastic Love",
-      "artist": "竹内まりや"
+      "id": "x2rvSf0STBM",
+      "title": "ダンスホール",
+      "artist": "Mrs. GREEN APPLE"
     },
     {
-      "id": "TnVttDlv8XU",
-      "title": "A Felicidade",
-      "artist": "小野リサ"
+      "id": "EkHTsc9PU2A",
+      "title": "I'm Yours",
+      "artist": "Jason Mraz"
     },
     {
-      "id": "seZMOTGCDag",
-      "title": "Better Together",
-      "artist": "Jack Johnson"
+      "id": "yXQViqx6GMY",
+      "title": "All I Want For Christmas Is You",
+      "artist": "Mariah Carey"
     },
     {
-      "id": "9L7G10OL8Ec",
-      "title": "カラタチの夢",
-      "artist": "大橋トリオ"
-    },
-    {
-      "id": "TcLLpZBWsck",
-      "title": "きらり",
+      "id": "88wHgiUAKoI",
+      "title": "Workin' Hard",
       "artist": "藤井風"
     },
     {
-      "id": "8O8m36Jr1Uk",
-      "title": "都会",
-      "artist": "大貫妙子"
+      "id": "nPvuNsRccVw",
+      "title": "Treasure",
+      "artist": "Bruno Mars"
     },
     {
-      "id": "kqxSAmQbfxA",
-      "title": "すてきなホリデイ",
-      "artist": "竹内まりや"
+      "id": "onhBN0qkUcE",
+      "title": "花占い",
+      "artist": "Vaundy"
     },
     {
-      "id": "fd02pGJx0s0",
-      "title": "Sunrise",
-      "artist": "Norah Jones"
+      "id": "H5v3kku4y6Q",
+      "title": "As It Was",
+      "artist": "Harry Styles"
     },
     {
-      "id": "nuU2YHtxMik",
-      "title": "真夜中のドア〜stay with me",
-      "artist": "松原みき"
+      "id": "E8gmARGvPlI",
+      "title": "Last Christmas",
+      "artist": "Wham!"
     },
     {
-      "id": "7mIb63fGe7s",
-      "title": "GIFT",
-      "artist": "大橋トリオ"
+      "id": "y6Sxv-sUYtM",
+      "title": "Happy",
+      "artist": "Pharrell Williams"
     },
     {
-      "id": "dqUdI4AIDF0",
-      "title": "Upside Down",
-      "artist": "Jack Johnson"
+      "id": "JGwWNGJdvx8",
+      "title": "Shape of You",
+      "artist": "Ed Sheeran"
     },
     {
-      "id": "e_pdE__o5D8",
-      "title": "アンビバレント",
-      "artist": "Uru"
+      "id": "LJkn2qqtijk",
+      "title": "Catch the Moment",
+      "artist": "LiSA"
     },
     {
-      "id": "via5HIjSvCQ",
-      "title": "Skating",
-      "artist": "Vince Guaraldi Trio"
+      "id": "nlR0MkrRklg",
+      "title": "Santa Tell Me",
+      "artist": "Ariana Grande"
     },
     {
-      "id": "BY8vuRv5NqM",
-      "title": "CAT'S EYE -2000-",
-      "artist": "杏里"
+      "id": "LjhCEhWiKXk",
+      "title": "Just The Way You Are",
+      "artist": "Bruno Mars"
     },
     {
-      "id": "4UBXEIMN-Yc",
-      "title": "La La La feat. JQ from Nulbarich",
-      "artist": "大橋トリオ"
+      "id": "7HgJIAUtICU",
+      "title": "踊り子",
+      "artist": "Vaundy"
     },
     {
-      "id": "Tww1N1aUj5g",
-      "title": "まつり",
-      "artist": "藤井風"
+      "id": "LUjn3RpkcKY",
+      "title": "Mistletoe",
+      "artist": "Justin Bieber"
     }
   ]
 }
