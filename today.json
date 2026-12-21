@@ -8,11 +8,6 @@
       "artist": "Michael Bublé"
     },
     {
-      "id": "hvd9Ay7-s1w",
-      "title": "Someday My Prince Will Come",
-      "artist": "Bill Evans Trio"
-    },
-    {
       "id": "s3nfZ_aRRV0",
       "title": "Corcovado (Quiet Nights Of Quiet Stars)",
       "artist": "Stan Getz & João Gilberto feat. Astrud Gilberto"
@@ -23,9 +18,14 @@
       "artist": "Wes Montgomery"
     },
     {
-      "id": "nlv4MwElVHk",
-      "title": "O Tannenbaum",
-      "artist": "Vince Guaraldi Trio"
+      "id": "BkAttZSPPyM",
+      "title": "Midnight Blue",
+      "artist": "Kenny Burrell"
+    },
+    {
+      "id": "GB2pLsMBGuU",
+      "title": "Sleigh Ride",
+      "artist": "Ella Fitzgerald"
     },
     {
       "id": "UEPna_EwGgo",
@@ -38,14 +38,14 @@
       "artist": "Norah Jones"
     },
     {
+      "id": "Zj2RWllYZuA",
+      "title": "Walkin'",
+      "artist": "Red Garland"
+    },
+    {
       "id": "f1onB1Q7oCM",
       "title": "Song For My Father",
       "artist": "Horace Silver"
-    },
-    {
-      "id": "igQFkiEWznM",
-      "title": "But Not For Me",
-      "artist": "Chet Baker"
     },
     {
       "id": "GL9j0JaffPo",
@@ -53,14 +53,19 @@
       "artist": "Oscar Peterson"
     },
     {
-      "id": "07rb7QQYk7E",
-      "title": "Liquid Spirit",
-      "artist": "Gregory Porter"
+      "id": "a-mlWYgmKyI",
+      "title": "One Note Samba",
+      "artist": "Stan Getz"
     },
     {
       "id": "by4Cr3kPNPg",
       "title": "Autumn Leaves",
       "artist": "Bill Evans"
+    },
+    {
+      "id": "ChMVPOrVd1s",
+      "title": "Let It Snow! Let It Snow! Let It Snow!",
+      "artist": "Frank Sinatra"
     },
     {
       "id": "nJLOHgtG3Zo",
@@ -71,11 +76,6 @@
       "id": "VSkVxeJTiX8",
       "title": "West Coast Blues",
       "artist": "Wes Montgomery"
-    },
-    {
-      "id": "ugvNbgzXhvk",
-      "title": "What Child Is This",
-      "artist": "Vince Guaraldi Trio"
     }
   ]
 }
