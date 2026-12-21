@@ -1,81 +1,81 @@
 {
-  "date": "2026-12-21",
-  "theme": "Lo-fi / Chill",
+  "date": "2026-12-22",
+  "theme": "Jazz",
   "tracks": [
     {
-      "id": "GIX5de8tbaI",
-      "title": "Far Fowls",
-      "artist": "Nujabes"
+      "id": "0bhsXykXxfg",
+      "title": "It's Beginning to Look a Lot Like Christmas",
+      "artist": "Michael Bublé"
     },
     {
-      "id": "LAxcxUOZcDU",
-      "title": "The Journey",
-      "artist": "Tom Misch"
+      "id": "hvd9Ay7-s1w",
+      "title": "Someday My Prince Will Come",
+      "artist": "Bill Evans Trio"
     },
     {
-      "id": "-ROLm9GkITU",
-      "title": "windspeaks",
-      "artist": "Uyama Hiroto"
+      "id": "s3nfZ_aRRV0",
+      "title": "Corcovado (Quiet Nights Of Quiet Stars)",
+      "artist": "Stan Getz & João Gilberto feat. Astrud Gilberto"
     },
     {
-      "id": "THCqcYAMBo8",
-      "title": "Let's Live",
-      "artist": "FKJ"
+      "id": "MBM7R9IgoTg",
+      "title": "Four On Six",
+      "artist": "Wes Montgomery"
     },
     {
-      "id": "LfuOAdshg4w",
-      "title": "Snow Falling",
-      "artist": "Kewlie"
-    },
-    {
-      "id": "zbsyCUucvPE",
-      "title": "Youth",
-      "artist": "Ian Ewing & Philanthrope"
-    },
-    {
-      "id": "jwpFBWZARWo",
-      "title": "Spiritual State (feat. Uyama Hiroto)",
-      "artist": "Nujabes"
-    },
-    {
-      "id": "oZqyjoegCPg",
-      "title": "A Moment In Time",
-      "artist": "Idealism x Lucid Green"
-    },
-    {
-      "id": "-oIpAYb66DM",
-      "title": "Linus And Lucy",
+      "id": "nlv4MwElVHk",
+      "title": "O Tannenbaum",
       "artist": "Vince Guaraldi Trio"
     },
     {
-      "id": "ka8efFrjfh4",
-      "title": "Memory",
-      "artist": "Tom Misch"
+      "id": "UEPna_EwGgo",
+      "title": "Night Train",
+      "artist": "Oscar Peterson Trio"
     },
     {
-      "id": "ACao0LBuXTI",
-      "title": "Waltz for life will born",
-      "artist": "Uyama Hiroto"
+      "id": "J-TlvkbCQuY",
+      "title": "Turn Me On",
+      "artist": "Norah Jones"
     },
     {
-      "id": "GKWj4OXnuUM",
-      "title": "Us",
-      "artist": "FKJ"
+      "id": "f1onB1Q7oCM",
+      "title": "Song For My Father",
+      "artist": "Horace Silver"
     },
     {
-      "id": "ic1h6eRNtRA",
-      "title": "Let It Snow",
-      "artist": "Juan Hernandez"
+      "id": "igQFkiEWznM",
+      "title": "But Not For Me",
+      "artist": "Chet Baker"
     },
     {
-      "id": "FLk_nvHZW2Y",
-      "title": "sea of cloud",
-      "artist": "Nujabes"
+      "id": "GL9j0JaffPo",
+      "title": "Winter Wonderland",
+      "artist": "Oscar Peterson"
     },
     {
-      "id": "bKO3Gi26Zn4",
-      "title": "My Pleasure",
-      "artist": "Uyama Hiroto"
+      "id": "07rb7QQYk7E",
+      "title": "Liquid Spirit",
+      "artist": "Gregory Porter"
+    },
+    {
+      "id": "by4Cr3kPNPg",
+      "title": "Autumn Leaves",
+      "artist": "Bill Evans"
+    },
+    {
+      "id": "nJLOHgtG3Zo",
+      "title": "L-O-V-E",
+      "artist": "Nat King Cole"
+    },
+    {
+      "id": "VSkVxeJTiX8",
+      "title": "West Coast Blues",
+      "artist": "Wes Montgomery"
+    },
+    {
+      "id": "ugvNbgzXhvk",
+      "title": "What Child Is This",
+      "artist": "Vince Guaraldi Trio"
     }
   ]
 }
