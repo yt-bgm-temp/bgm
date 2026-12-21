@@ -1,0 +1,41 @@
+name: 再生できない曲を外す
+
+on:
+  push:
+    branches: [main]
+    paths: [today.json]
+  schedule:
+    - cron: "30 19 * * *"   # 毎日 4:30（日本時間）の予備チェック
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: check-playable
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: YouTube Data API で確認
+        id: check
+        env:
+          YT_API_KEY: ${{ secrets.YT_API_KEY }}
+        run: python3 .github/scripts/check_playable.py
+      - name: 変更があれば反映
+        env:
+          SUMMARY: ${{ steps.check.outputs.summary }}
+        run: |
+          if git diff --quiet -- today.json; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add today.json
+          git commit -m "再生できない曲を外す: ${SUMMARY}"
+          for i in 1 2 3; do
+            git pull --rebase origin main && git push origin HEAD:main && exit 0
+            sleep 5
+          done
+          exit 1
