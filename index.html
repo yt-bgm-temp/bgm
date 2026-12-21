@@ -73,7 +73,8 @@
 <script>
 // ===== 設定 =====
 const START_HOUR = 9;   // 再生開始（端末の時刻）
-const END_HOUR   = 21;  // 再生終了
+const END_HOUR   = 21;  // 再生終了（時）
+const END_MINUTE = 30;  // 再生終了（分）→ 21:30
 const LIST_URL   = 'today.json';
 const REPO       = 'yt-bgm-temp/bgm';   // 投票の保存先
 const VOTES_PATH = 'votes.json';
@@ -91,7 +92,8 @@ const ID_RE = /^[A-Za-z0-9_-]{11}$/;
 
 function inHours(d = new Date()) {
   const h = d.getHours();
-  return h >= START_HOUR && h < END_HOUR;
+  const m = h * 60 + d.getMinutes();
+  return h >= START_HOUR && m < END_HOUR * 60 + END_MINUTE;
 }
 function setStatus(msg) { $('status').textContent = msg || ''; }
 function label(t) { return t ? (t.title || t.id) + (t.artist ? ' / ' + t.artist : '') : '—'; }
@@ -397,7 +399,7 @@ $('settingsBtn').addEventListener('click', openSettings);
 function stopForTime() {
   if (player && playerReady) player.stopVideo();
   isPlaying = false;
-  setStatus('本日の再生時間（' + START_HOUR + '時〜' + END_HOUR + '時）は終了しました。');
+  setStatus('本日の再生時間（' + START_HOUR + ':00〜' + END_HOUR + ':' + String(END_MINUTE).padStart(2, '0') + '）は終了しました。');
   releaseWakeLock();
   renderList(); updateButton();
 }
