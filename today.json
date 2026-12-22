@@ -1,81 +1,111 @@
 {
-  "date": "2026-12-22",
-  "theme": "Jazz",
+  "date": "2026-12-23",
+  "theme": "Instrumental",
   "tracks": [
     {
-      "id": "0bhsXykXxfg",
-      "title": "It's Beginning to Look a Lot Like Christmas",
-      "artist": "Michael Bublé"
+      "id": "KEo1VJVDORg",
+      "title": "祝祭広場のクリスマスマーケット",
+      "artist": "H ZETTRIO"
     },
     {
-      "id": "s3nfZ_aRRV0",
-      "title": "Corcovado (Quiet Nights Of Quiet Stars)",
-      "artist": "Stan Getz & João Gilberto feat. Astrud Gilberto"
+      "id": "a3Rwc0JXkls",
+      "title": "ONE",
+      "artist": "DEPAPEPE"
     },
     {
-      "id": "MBM7R9IgoTg",
-      "title": "Four On Six",
-      "artist": "Wes Montgomery"
+      "id": "mXHnzyA0dUE",
+      "title": "Costa del Sol [FINAL FANTASY VII]",
+      "artist": "Nobuo Uematsu (SQUARE ENIX MUSIC)"
     },
     {
-      "id": "BkAttZSPPyM",
-      "title": "Midnight Blue",
-      "artist": "Kenny Burrell"
+      "id": "pqvT5Ry5Cw8",
+      "title": "Clock Tower",
+      "artist": "SPECIAL OTHERS ACOUSTIC"
     },
     {
-      "id": "GB2pLsMBGuU",
-      "title": "Sleigh Ride",
-      "artist": "Ella Fitzgerald"
+      "id": "SFdjkTLiJuY",
+      "title": "Late Night Walk",
+      "artist": "Ichika Nito"
     },
     {
-      "id": "UEPna_EwGgo",
-      "title": "Night Train",
-      "artist": "Oscar Peterson Trio"
+      "id": "F7nCDrf90V8",
+      "title": "Disco Ulysses (Instrumental)",
+      "artist": "VULFPECK"
     },
     {
-      "id": "J-TlvkbCQuY",
-      "title": "Turn Me On",
-      "artist": "Norah Jones"
+      "id": "RauB6bu_3m4",
+      "title": "GOLD RUSH",
+      "artist": "押尾コータロー"
     },
     {
-      "id": "Zj2RWllYZuA",
-      "title": "Walkin'",
-      "artist": "Red Garland"
+      "id": "g_3ebjJM-LU",
+      "title": "どこか遠く",
+      "artist": "H ZETTRIO"
     },
     {
-      "id": "f1onB1Q7oCM",
-      "title": "Song For My Father",
-      "artist": "Horace Silver"
+      "id": "YlUWa82i8ko",
+      "title": "Spira Unplugged [FINAL FANTASY X HD Remaster]",
+      "artist": "SQUARE ENIX MUSIC"
     },
     {
-      "id": "GL9j0JaffPo",
-      "title": "Winter Wonderland",
-      "artist": "Oscar Peterson"
+      "id": "aGQx9rBso_8",
+      "title": "Early Morning",
+      "artist": "SPECIAL OTHERS"
     },
     {
-      "id": "a-mlWYgmKyI",
-      "title": "One Note Samba",
-      "artist": "Stan Getz"
+      "id": "j0-bAeVWkWI",
+      "title": "A Town with an Ocean View (from 'Kiki's Delivery Service')",
+      "artist": "Joe Hisaishi"
     },
     {
-      "id": "by4Cr3kPNPg",
-      "title": "Autumn Leaves",
-      "artist": "Bill Evans"
+      "id": "DaEhUBJgDxE",
+      "title": "ラハイナ",
+      "artist": "DEPAPEPE"
     },
     {
-      "id": "ChMVPOrVd1s",
-      "title": "Let It Snow! Let It Snow! Let It Snow!",
-      "artist": "Frank Sinatra"
+      "id": "QhjSlEgV2ao",
+      "title": "because",
+      "artist": "jizue"
     },
     {
-      "id": "nJLOHgtG3Zo",
-      "title": "L-O-V-E",
-      "artist": "Nat King Cole"
+      "id": "d1ti-JU4EnQ",
+      "title": "Vamo'alla flamenco [FINAL FANTASY IX]",
+      "artist": "Nobuo Uematsu (SQUARE ENIX MUSIC)"
     },
     {
-      "id": "VSkVxeJTiX8",
-      "title": "West Coast Blues",
-      "artist": "Wes Montgomery"
+      "id": "qc2RtyNaUdU",
+      "title": "White Christmas (Live)",
+      "artist": "H ZETTRIO"
+    },
+    {
+      "id": "nO0twJ-6TIw",
+      "title": "HOME",
+      "artist": "Ichika Nito"
+    },
+    {
+      "id": "p8-VmmiFtuI",
+      "title": "Animal Spirits (Studio Instrumental)",
+      "artist": "VULFPECK"
+    },
+    {
+      "id": "-EdkBpTG_D0",
+      "title": "MASK",
+      "artist": "SPECIAL OTHERS ACOUSTIC"
+    },
+    {
+      "id": "DMZLP8khfk8",
+      "title": "You are my sunshine",
+      "artist": "押尾コータロー"
+    },
+    {
+      "id": "knJn5JOdUGU",
+      "title": "Lindblum [FINAL FANTASY IX]",
+      "artist": "Nobuo Uematsu (SQUARE ENIX MUSIC)"
+    },
+    {
+      "id": "sOjA1tm_rvk",
+      "title": "Away",
+      "artist": "Ichika Nito"
     }
   ]
 }
