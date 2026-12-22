@@ -129,6 +129,13 @@ async function loadList() {
   }
 }
 
+// 開いたままのタブで日付が変わっていたら、リストを読み直す（通信が遅いときは5秒で諦める）
+function todayStr() { return new Date().toLocaleDateString('sv-SE'); }
+async function refreshIfStale() {
+  if (isPlaying || listDate === todayStr()) return;
+  await Promise.race([loadList(), new Promise(r => setTimeout(r, 5000))]);
+}
+
 function myVote(id) { return lsGet('vote:' + listDate + ':' + id); }
 
 // 🚫が付いた曲（自分の今日の投票、または集計で🚫1以上）は再生しない
@@ -192,6 +199,7 @@ function onYouTubeIframeAPIReady() {
 
 function playCurrent() {
   if (!playerReady || tracks.length === 0) return;
+  loadedDate = listDate;
   player.loadVideoById(tracks[index].id);
   renderList();
 }
@@ -275,12 +283,19 @@ function armStartCheck() {
   }, 3000);
 }
 
-$('playBtn').addEventListener('click', () => {
+let loadedDate = '';      // いまプレイヤーに入っている曲が、どの日のリストのものか
+let startPending = false; // 読み直し中の二度押し防止
+$('playBtn').addEventListener('click', async () => {
   if (isPlaying) { player.pauseVideo(); return; }
+  if (startPending) return;
   userStarted = true;
   override = !inHours();
+  setStatus('');
+  startPending = true;
+  try { await refreshIfStale(); } finally { startPending = false; }
+  if (isPlaying) return;  // 待っている間に自動再生が始まった場合
   const state = player.getPlayerState ? player.getPlayerState() : -1;
-  if (state === YT.PlayerState.PAUSED) player.playVideo();
+  if (state === YT.PlayerState.PAUSED && loadedDate === listDate) player.playVideo();
   else {
     if (tracks[index] && tracks[index].removed) { const k = nextPlayableIndex(index); if (k !== -1) index = k; }
     playCurrent();
@@ -427,7 +442,9 @@ async function requestWakeLock() {
 }
 function releaseWakeLock() { if (wakeLock) { wakeLock.release(); wakeLock = null; } }
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible' && isPlaying) requestWakeLock();
+  if (document.visibilityState !== 'visible') return;
+  if (isPlaying) requestWakeLock();
+  else refreshIfStale();  // 画面がついた時点で、今日のリストにしておく
 });
 
 // ===== 起動 =====
