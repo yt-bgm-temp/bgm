@@ -35,8 +35,9 @@
   li.failed .t, li.removed .t { text-decoration: line-through; opacity:.5; }
   .votes { display:flex; gap:6px; flex:none; }
   .vb { border:1px solid #333845; background:none; color:var(--muted); border-radius:8px; padding:6px 8px; font-size:13px; min-width:52px; }
-  .vb.good.on { border-color:var(--good); color:var(--good); }
-  .vb.bad.on  { border-color:var(--bad);  color:var(--bad); }
+  .vb:disabled { opacity:.4; }
+  .vb.good.on { border-color:var(--good); background:rgba(62,207,142,.22); }
+  .vb.bad.on  { border-color:var(--bad);  background:rgba(255,107,107,.22); }
   .footer { text-align:right; margin-top:14px; }
   .footer .link { color:var(--muted); font-size:12px; margin:0; }
   a.applink, button.link { display:inline-block; margin-top:10px; color:var(--accent); font-size:14px; background:none; border:0; padding:0; }
@@ -86,6 +87,8 @@ let tracks = [], index = 0, errorStreak = 0, listDate = '';
 let isPlaying = false, override = false, userStarted = false;
 let wakeLock = null, startCheckTimer = null;
 let votes = { tracks: {} };
+let voteQueue = Promise.resolve();
+const votePending = new Set(); // 保存中の曲
 
 const $ = (id) => document.getElementById(id);
 const ID_RE = /^[A-Za-z0-9_-]{11}$/;
@@ -136,14 +139,17 @@ async function refreshIfStale() {
   await Promise.race([loadList(), new Promise(r => setTimeout(r, 5000))]);
 }
 
-function myVote(id) { return lsGet('vote:' + listDate + ':' + id); }
+// 1曲につき 👍 か 🚫 のどちらか1つだけ。votes.json の記録をそのまま今の状態とする
+function voteOf(id) {
+  const v = (votes.tracks || {})[id];
+  if (!v) return null;
+  if ((v.remove || 0) > 0) return 'remove';
+  return (v.good || 0) > 0 ? 'good' : null;
+}
 
-// 🚫が付いた曲（自分の今日の投票、または集計で🚫1以上）は再生しない
+// 🚫が付いている曲は再生しない
 function markRemoved() {
-  tracks.forEach(t => {
-    const v = (votes.tracks || {})[t.id];
-    t.removed = myVote(t.id) === 'remove' || !!(v && (v.remove || 0) > 0 && !(myVote(t.id) === 'good'));
-  });
+  tracks.forEach(t => { t.removed = voteOf(t.id) === 'remove'; });
 }
 
 function renderList() {
@@ -163,18 +169,21 @@ function renderList() {
     b.addEventListener('click', () => playIndex(i));
     li.appendChild(b);
 
-    const v = votes.tracks[t.id] || {};
-    const mine = myVote(t.id);
+    const mine = voteOf(t.id);
     const box = document.createElement('div');
     box.className = 'votes';
-    const g = document.createElement('button');
-    g.className = 'vb good' + (mine === 'good' ? ' on' : '');
-    g.textContent = '👍 ' + (v.good || 0);
-    g.addEventListener('click', () => vote(i, 'good'));
-    const r = document.createElement('button');
-    r.className = 'vb bad' + (mine === 'remove' ? ' on' : '');
-    r.textContent = '🚫 ' + (v.remove || 0);
-    r.addEventListener('click', () => vote(i, 'remove'));
+    const mk = (kind, cls, icon, name) => {
+      const b = document.createElement('button');
+      b.className = 'vb ' + cls + (mine === kind ? ' on' : '');
+      b.textContent = icon;
+      b.disabled = votePending.has(t.id);
+      b.setAttribute('aria-label', name);
+      b.setAttribute('aria-pressed', String(mine === kind));
+      b.addEventListener('click', () => vote(t, kind));
+      return b;
+    };
+    const g = mk('good', 'good', '👍', '良かった');
+    const r = mk('remove', 'bad', '🚫', '外して');
     box.appendChild(g); box.appendChild(r);
     li.appendChild(box);
     ol.appendChild(li);
@@ -360,40 +369,43 @@ async function loadVotes() {
   renderList();
 }
 
-async function vote(i, kind) {
-  const t = tracks[i];
-  if (!t) return;
-  if (!token()) { openSettings(); if (!token()) return; }
-  const prev = myVote(t.id);
-  if (prev === kind) { setStatus('この曲には今日すでに投票済みです。'); return; }
-  const today = new Date().toLocaleDateString('sv-SE');
+// 押すと付く。付いているものをもう一度押すと解除。反対側を押すと切り替わる
+function vote(t, kind) {
+  if (votePending.has(t.id)) return;
+  if (!token()) { openSettings(); return; }
+  const next = voteOf(t.id) === kind ? null : kind;
+  votePending.add(t.id);
+  renderList();
+  // 続けて別の曲を押しても、保存は1件ずつ順番に行う
+  voteQueue = voteQueue.then(() => saveVote(t, next));
+}
+
+async function saveVote(t, state) {
+  const name = '「' + (t.title || t.id) + '」';
   try {
     let saved = false;
     for (let attempt = 0; attempt < 3 && !saved; attempt++) {
+      if (attempt) await new Promise(r => setTimeout(r, 1000));
       const { data, sha } = await ghGetVotes();
-      const v = data.tracks[t.id] || { title: t.title || '', artist: t.artist || '', good: 0, remove: 0 };
-      if (prev === 'good') v.good = Math.max(0, (v.good || 0) - 1);
-      if (prev === 'remove') v.remove = Math.max(0, (v.remove || 0) - 1);
-      if (kind === 'good') v.good = (v.good || 0) + 1;
-      if (kind === 'remove') v.remove = (v.remove || 0) + 1;
-      v.title = t.title || v.title; v.artist = t.artist || v.artist; v.last = today;
-      data.tracks[t.id] = v;
-      saved = await ghPutVotes(data, sha, (kind === 'good' ? '👍 ' : '🚫 ') + label(t));
+      if (state === null) delete data.tracks[t.id];
+      else data.tracks[t.id] = {
+        title: t.title || '', artist: t.artist || '',
+        good: state === 'good' ? 1 : 0, remove: state === 'remove' ? 1 : 0, last: todayStr()
+      };
+      const icon = state === 'good' ? '👍 ' : state === 'remove' ? '🚫 ' : '投票を解除: ';
+      saved = await ghPutVotes(data, sha, icon + label(t));
       if (saved) votes = data;
     }
     if (!saved) throw new Error('保存が混み合っています。少し待ってもう一度押してください');
-    lsSet('vote:' + listDate + ':' + t.id, kind);
-    if (kind === 'remove') {
-      t.removed = true;
-      setStatus('「' + (t.title || t.id) + '」を外しました。今後の選曲にも反映されます。');
-      if (i === index && isPlaying) next();
-    } else {
-      t.removed = false;
-      setStatus('「' + (t.title || t.id) + '」に👍を記録しました。');
-    }
+    if (state === 'remove') setStatus(name + 'を外しました。今後の選曲にも反映されます。');
+    else if (state === 'good') setStatus(name + 'に👍を付けました。');
+    else setStatus(name + 'の投票を解除しました。');
   } catch (e) {
     setStatus('投票できませんでした：' + e.message);
   }
+  votePending.delete(t.id);
+  markRemoved();
+  if (isPlaying && tracks[index] && tracks[index].id === t.id && tracks[index].removed) next();
   renderList();
 }
 
