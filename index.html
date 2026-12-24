@@ -79,6 +79,7 @@ const END_MINUTE = 30;  // 再生終了（分）→ 21:30
 const LIST_URL   = 'today.json';
 const REPO       = 'yt-bgm-temp/bgm';   // 投票の保存先
 const VOTES_PATH = 'votes.json';
+const TRIMS_URL  = 'trims.json';        // 曲ごとの再生範囲（秒）
 const TOKEN_KEY  = 'bgm_github_token';
 
 // ===== 状態 =====
@@ -88,6 +89,7 @@ let queue = [], loopEnded = false;   // これから流す曲の番号（シャ�
 let isPlaying = false, override = false, userStarted = false;
 let wakeLock = null, startCheckTimer = null;
 let votes = { tracks: {} };
+let trims = {}, cutArmed = false;
 let voteQueue = Promise.resolve();
 const votePending = new Set(); // 保存中の曲
 
@@ -109,6 +111,7 @@ function lsDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
 
 // ===== リストの読み込み =====
 async function loadList() {
+  loadTrims();
   try {
     const res = await fetch(LIST_URL + '?t=' + Date.now(), { cache: 'no-store' });
     if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -210,7 +213,9 @@ function onYouTubeIframeAPIReady() {
 function playCurrent() {
   if (!playerReady || tracks.length === 0) return;
   loadedDate = listDate;
-  player.loadVideoById(tracks[index].id);
+  const trim = trims[tracks[index].id] || {};
+  cutArmed = false;
+  player.loadVideoById(trim.start > 0 ? { videoId: tracks[index].id, startSeconds: trim.start } : tracks[index].id);
   renderList();
 }
 
@@ -283,6 +288,23 @@ function takeNext() {
   if (j !== -1) queue.shift();
   loopEnded = false;
   return j;
+}
+
+// 終了位置が決めてある曲は、そこで次の曲へ移る（動画の最後の宣伝などを流さない）
+setInterval(() => {
+  const trim = tracks[index] && trims[tracks[index].id];
+  if (!isPlaying || !trim || !(trim.end > 0) || !player || !player.getCurrentTime) return;
+  // 読み込み直後は前の曲の位置が返ることがあるので、終了位置より前にいるのを確かめてから働かせる
+  const now = player.getCurrentTime();
+  if (now < trim.end) cutArmed = true;
+  else if (cutArmed) { cutArmed = false; next(); }
+}, 300);
+
+async function loadTrims() {
+  try {
+    const res = await fetch(TRIMS_URL + '?t=' + Date.now(), { cache: 'no-store' });
+    if (res.ok) trims = (await res.json()).tracks || {};
+  } catch (e) { /* 読めなくても全編を再生する */ }
 }
 
 async function next() {
