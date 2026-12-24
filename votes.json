@@ -12,28 +12,32 @@
       "artist": "Nujabes",
       "good": 0,
       "remove": 1,
-      "last": "2026-12-13"
+      "last": "2026-12-13",
+      "reason": "sound"
     },
     "KrIbKzLc_t4": {
       "title": "tubed [drum please!!!]",
       "artist": "Tsutchie",
       "good": 0,
       "remove": 1,
-      "last": "2026-12-13"
+      "last": "2026-12-13",
+      "reason": "sound"
     },
     "szQdvAzGNwE": {
       "title": "Tadow",
       "artist": "Masego & FKJ",
       "good": 0,
       "remove": 1,
-      "last": "2026-12-13"
+      "last": "2026-12-13",
+      "reason": "voice"
     },
     "hvd9Ay7-s1w": {
       "title": "Someday My Prince Will Come",
       "artist": "Bill Evans Trio",
       "good": 0,
       "remove": 1,
-      "last": "2026-12-22"
+      "last": "2026-12-22",
+      "reason": "extra"
     },
     "nlv4MwElVHk": {
       "title": "O Tannenbaum",
@@ -61,7 +65,8 @@
       "artist": "H ZETTRIO",
       "good": 0,
       "remove": 1,
-      "last": "2026-12-23"
+      "last": "2026-12-23",
+      "reason": "extra"
     },
     "knJn5JOdUGU": {
       "title": "Lindblum [FINAL FANTASY IX]",

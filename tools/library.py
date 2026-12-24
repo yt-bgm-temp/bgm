@@ -79,6 +79,25 @@ def votes():
             {i for i, x in v.items() if x.get("good", 0) > 0})
 
 
+REASONS = {
+    "voice": "声が気になる → 声の質や入り方が似た曲、声ネタの目立つ曲も避ける",
+    "sound": "音が不快・激しい → 音作り（不協和音、歪み、強いドラムなど）が似た曲も避ける",
+    "slow": "ゆったりしすぎ → 同じくらい遅く、しっとりした曲も避ける",
+    "extra": "台詞・歓声・宣伝が入る、再生できないなど動画の問題 → その動画だけ避ける。曲は嫌いではないので、同じ曲の問題のない公式音源は使ってよい",
+    "only": "この曲だけ（理由なしも同じ） → その曲と、同じ曲の別バージョンだけ避ける。似た曲や傾向には広げない",
+}
+
+
+def ban_guide():
+    v = load("votes.json", {"tracks": {}})["tracks"]
+    print("\n## 🚫の読み方（ユーザーの希望。「🚫の曲の特徴に近い曲も避ける」という指示は、次のように理由ごとに読み替える）")
+    print("- どの理由でも、同じアーティストのほかの曲までは避けない。選曲ルールのNGは、🚫と関係なく今までどおり守る。")
+    for key, text in REASONS.items():
+        rows = [f"{x['title']} / {x['artist']}" for x in v.values()
+                if x.get("remove", 0) > 0 and (x.get("reason") if x.get("reason") in REASONS else "only") == key]
+        print(f"- {text}\n    {len(rows)}曲：" + "、".join(rows))
+
+
 def candidates(date):
     full = load("library.json", {"tracks": {}})
     lib, off = full["tracks"], 0
@@ -105,11 +124,7 @@ def candidates(date):
             for _, n, last, i, e in group:
                 print(f"{i}  {e['title']} / {e['artist']}  （使用{n}回、前回{last}）")
     print(f"\n（ほかに、時期が合わない季節の曲 {off}曲は表示していない）")
-    print("""
-## 🚫の読み方（ユーザーの希望）
-- 🚫はその曲だけを外す印。同じアーティストの別の曲まで避けない（例：TWICE「The Feels」は曲が少し古く感じるだけで、TWICE自体は嫌ではない）。
-- 同じ曲の別の動画（別バージョンの動画IDなど）も使わない。
-- 似た曲を避けるのは、同じ音の特徴（不協和音、耳を引く声、強すぎるドラムなど）を持つ🚫の曲が2曲以上あるときや、votes.json の note や選曲ルールに理由が書いてあるときだけ。1曲の🚫だけで傾向を決めつけない。""")
+    ban_guide()
 
 
 def season(kind, ids):

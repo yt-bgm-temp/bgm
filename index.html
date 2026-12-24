@@ -38,7 +38,21 @@
   .vb:disabled { opacity:.4; }
   .vb.good.on { border-color:var(--good); background:rgba(62,207,142,.22); }
   .vb.bad.on  { border-color:var(--bad);  background:rgba(255,107,107,.22); }
-  .footer { text-align:right; margin-top:14px; }
+  li.track { flex-wrap:wrap; }
+  .t { flex:1 1 0; }
+  .reasons { flex-basis:100%; display:flex; flex-wrap:wrap; gap:6px; padding:2px 0 4px 26px; }
+  .reasons .q { flex-basis:100%; color:var(--muted); font-size:12px; }
+  .rb { border:1px solid #333845; background:none; color:var(--text); border-radius:999px; padding:8px 12px; font-size:13px; }
+  .rb.on { border-color:var(--bad); background:rgba(255,107,107,.22); }
+  .rb:disabled { opacity:.4; }
+  .rtag { flex-basis:100%; text-align:right; }
+  .rtag button { background:none; border:0; color:var(--muted); font-size:12px; padding:2px 0; text-decoration:underline; }
+  details.past { margin-top:14px; color:var(--muted); font-size:13px; }
+  details.past summary { padding:6px 0; }
+  .prow { display:flex; align-items:center; gap:8px; padding:6px 0; border-top:1px solid #262a33; }
+  .prow span { flex:1; min-width:0; }
+  .prow select { font-size:16px; max-width:48%; background:var(--card); color:var(--text); border:1px solid #333845; border-radius:8px; padding:6px; }
+  .footer { display:flex; justify-content:space-between; margin-top:14px; }
   .footer .link { color:var(--muted); font-size:12px; margin:0; }
   a.applink, button.link { display:inline-block; margin-top:10px; color:var(--accent); font-size:14px; background:none; border:0; padding:0; }
 </style>
@@ -67,7 +81,8 @@
     <a class="applink" id="appLink" href="#">YouTubeアプリで連続再生する（非公式URL）</a>
   </div>
 
-  <div class="footer"><button class="link" id="settingsBtn">⚙ 投票の設定</button></div>
+  <details class="past" id="past"><summary id="pastSummary"></summary><div id="pastList"></div></details>
+  <div class="footer"><button class="link" id="reasonBtn"></button><button class="link" id="settingsBtn">⚙ 投票の設定</button></div>
 </div>
 </div>
 
@@ -190,12 +205,14 @@ function renderList() {
     const r = mk('remove', 'bad', '🚫', '外して');
     box.appendChild(g); box.appendChild(r);
     li.appendChild(box);
+    if (mine === 'remove' && askReason()) li.appendChild(reasonRow(t));
     ol.appendChild(li);
   });
   $('now').textContent = isPlaying ? label(tracks[index]) : '—';
   const n = nextPlayableIndex();
   $('next').textContent = n === -1 ? '—' : label(tracks[n]);
   $('appLink').href = 'https://www.youtube.com/watch_videos?video_ids=' + tracks.filter(t => !t.removed).map(t => t.id).join(',');
+  renderPast();
 }
 
 // ===== YouTube プレイヤー =====
@@ -416,17 +433,85 @@ async function loadVotes() {
 }
 
 // 押すと付く。付いているものをもう一度押すと解除。反対側を押すと切り替わる
+// ----- 🚫の理由（任意） -----
+const REASONS = [
+  ['only',  'この曲だけ'],
+  ['voice', '声が気になる'],
+  ['sound', '音が不快・激しい'],
+  ['slow',  'ゆったりしすぎ'],
+  ['extra', '台詞・歓声・宣伝が入る']
+];
+const REASON_KEY = 'bgm_ask_reason';
+let reasonOpen = null; // 理由の選択肢を開いている曲
+function askReason() { return lsGet(REASON_KEY) !== 'off'; }
+function reasonOf(id) { const v = (votes.tracks || {})[id]; return (v && v.reason) || 'only'; }
+function reasonRow(t) {
+  const row = document.createElement('div');
+  if (reasonOpen !== t.id) {
+    row.className = 'rtag';
+    const b = document.createElement('button');
+    b.textContent = '理由：' + REASONS.find(r => r[0] === reasonOf(t.id))[1];
+    b.addEventListener('click', () => { reasonOpen = t.id; renderList(); });
+    row.appendChild(b);
+    return row;
+  }
+  row.className = 'reasons';
+  const q = document.createElement('div');
+  q.className = 'q'; q.textContent = '理由（選ばなければ「この曲だけ」）';
+  row.appendChild(q);
+  REASONS.forEach(([key, text]) => {
+    const b = document.createElement('button');
+    b.className = 'rb' + (reasonOf(t.id) === key ? ' on' : '');
+    b.textContent = text;
+    b.disabled = votePending.has(t.id);
+    b.addEventListener('click', () => setReason(t, key));
+    row.appendChild(b);
+  });
+  return row;
+}
+function setReason(t, reason) {
+  if (votePending.has(t.id)) return;
+  if (!token()) { openSettings(); return; }
+  reasonOpen = null;
+  if (reasonOf(t.id) === reason) { renderList(); return; }
+  votePending.add(t.id);
+  renderList();
+  voteQueue = voteQueue.then(() => saveVote(t, 'remove', reason));
+}
+// 今日のリストにない曲も含めて、🚫の曲に理由を付ける（ふだんは畳んである）
+function renderPast() {
+  const items = Object.entries(votes.tracks || {}).filter(([, v]) => (v.remove || 0) > 0).reverse();
+  $('past').hidden = !askReason() || items.length === 0;
+  $('pastSummary').textContent = '🚫の曲の理由を見る・変える（' + items.length + '曲）';
+  const box = $('pastList');
+  box.textContent = '';
+  items.forEach(([id, v]) => {
+    const row = document.createElement('div'); row.className = 'prow';
+    const s = document.createElement('span'); s.textContent = label(Object.assign({ id }, v)); row.appendChild(s);
+    const sel = document.createElement('select');
+    REASONS.forEach(([key, text]) => sel.add(new Option(text, key)));
+    sel.value = reasonOf(id);
+    sel.disabled = votePending.has(id);
+    sel.setAttribute('aria-label', (v.title || id) + ' の理由');
+    sel.addEventListener('change', () => setReason({ id, title: v.title, artist: v.artist }, sel.value));
+    row.appendChild(sel); box.appendChild(row);
+  });
+  $('reasonBtn').textContent = '🚫の理由を聞く：' + (askReason() ? 'オン' : 'オフ');
+}
+$('reasonBtn').addEventListener('click', () => { lsSet(REASON_KEY, askReason() ? 'off' : 'on'); reasonOpen = null; renderList(); });
+
 function vote(t, kind) {
   if (votePending.has(t.id)) return;
   if (!token()) { openSettings(); return; }
   const next = voteOf(t.id) === kind ? null : kind;
   votePending.add(t.id);
+  reasonOpen = next === 'remove' ? t.id : (reasonOpen === t.id ? null : reasonOpen);
   renderList();
   // 続けて別の曲を押しても、保存は1件ずつ順番に行う
   voteQueue = voteQueue.then(() => saveVote(t, next));
 }
 
-async function saveVote(t, state) {
+async function saveVote(t, state, reason) {
   const name = '「' + (t.title || t.id) + '」';
   try {
     let saved = false;
@@ -438,12 +523,14 @@ async function saveVote(t, state) {
         title: t.title || '', artist: t.artist || '',
         good: state === 'good' ? 1 : 0, remove: state === 'remove' ? 1 : 0, last: todayStr()
       };
-      const icon = state === 'good' ? '👍 ' : state === 'remove' ? '🚫 ' : '投票を解除: ';
+      if (reason && reason !== 'only') data.tracks[t.id].reason = reason;
+      const icon = reason ? '🚫の理由（' + REASONS.find(r => r[0] === reason)[1] + '）: ' : state === 'good' ? '👍 ' : state === 'remove' ? '🚫 ' : '投票を解除: ';
       saved = await ghPutVotes(data, sha, icon + label(t));
       if (saved) votes = data;
     }
     if (!saved) throw new Error('保存が混み合っています。少し待ってもう一度押してください');
-    if (state === 'remove') setStatus(name + 'を外しました。今後の選曲にも反映されます。');
+    if (reason) setStatus(name + 'の理由を記録しました。');
+    else if (state === 'remove') setStatus(name + 'を外しました。今後の選曲にも反映されます。');
     else if (state === 'good') setStatus(name + 'に👍を付けました。');
     else setStatus(name + 'の投票を解除しました。');
   } catch (e) {
