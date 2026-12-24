@@ -15,6 +15,7 @@ import re
 import sys
 
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+GOOD_MAX = 10    # 過去の曲のうち👍の曲は1日10曲まで（残りは👍のない曲に回す）
 GAP = 7          # 過去の曲は、前回から7日以上あける
 NEW_GAP_KEEP = 30  # history.json に残す日数
 NAMES = ["Lo-fi / Chill", "Jazz", "Instrumental", "Café Music & Acoustic", "Pop",
@@ -60,26 +61,31 @@ def candidates(date):
             last = last_before(e, date)
             if i in ng or e["day"] != day or last is None or days(last, date) < GAP:
                 continue
-            rows.append((i not in good, len(e["dates"]), last, i, e))
-        rows.sort(key=lambda r: r[:4])
+            rows.append((i in good, len(e["dates"]), last, i, e))
         kind = "同じテーマ" if rank == 0 else "近いテーマ（同じテーマで足りないときだけ）"
         print(f"\n## {kind}：{NAMES[day]}　{len(rows)}曲")
-        for bad, n, last, i, e in rows:
-            print(f"{i}  {'👍' if not bad else '  '} {e['title']} / {e['artist']}  （使用{n}回、前回{last}）")
+        # 👍の曲は、しばらく流れていない順に回す。👍のない曲は、使用回数が少ない順、次に古い順
+        liked = sorted((r for r in rows if r[0]), key=lambda r: (r[2], r[1], r[3]))
+        plain = sorted((r for r in rows if not r[0]), key=lambda r: (r[1], r[2], r[3]))
+        for title, group in ((f"👍の曲（上から順に。近いテーマの分も合わせて1日{GOOD_MAX}曲まで）", liked),
+                             ("👍のない曲（上から順に。過去の曲20曲の残りをここから選ぶ）", plain)):
+            print(f"### {title}　{len(group)}曲")
+            for _, n, last, i, e in group:
+                print(f"{i}  {e['title']} / {e['artist']}  （使用{n}回、前回{last}）")
 
 
 def check():
     errs, warns = [], []
     t = load("today.json", None)
     lib = load("library.json", {"tracks": {}})["tracks"]
-    ng, _ = votes()
+    ng, good = votes()
     if set(t) != {"date", "theme", "tracks"}:
         errs.append("today.json のキーは date / theme / tracks だけにする")
     ids = [x["id"] for x in t["tracks"]]
     for i, n in collections.Counter(ids).items():
         if n > 1:
             errs.append(f"{i}: 同じ曲が{n}回入っている")
-    past = 0
+    past = liked = 0
     for x in t["tracks"]:
         name = f"{x['id']} {x.get('title')} / {x.get('artist')}"
         if set(x) != {"id", "title", "artist"}:
@@ -91,12 +97,15 @@ def check():
         last = last_before(lib[x["id"]], t["date"]) if x["id"] in lib else None
         if last:
             past += 1
+            liked += x["id"] in good
             if days(last, t["date"]) < GAP:
                 errs.append(f"{name}: 前回（{last}）から{GAP}日たっていない")
     for a, n in collections.Counter(x["artist"] for x in t["tracks"]).items():
         if n > 3:
             errs.append(f"{a}: 同じアーティストが{n}曲（3曲まで）")
-    print(f"{t['date']} {t['theme']}：全{len(ids)}曲（新しい曲 {len(ids) - past}、過去の曲 {past}）")
+    if liked > GOOD_MAX:
+        errs.append(f"過去の曲に👍の曲が{liked}曲ある（{GOOD_MAX}曲まで。超えた分は👍のない曲に替える）")
+    print(f"{t['date']} {t['theme']}：全{len(ids)}曲（新しい曲 {len(ids) - past}、過去の曲 {past}、うち👍 {liked}）")
     if len(ids) < 40:
         warns.append("40曲に届いていない（合う曲が足りない日はこのままでよい）")
     for w in warns:
