@@ -83,6 +83,7 @@
 
   <details class="past" id="past"><summary id="pastSummary"></summary><div id="pastList"></div></details>
   <div class="footer"><button class="link" id="reasonBtn"></button><button class="link" id="settingsBtn">⚙ 投票の設定</button></div>
+  <div class="meta" id="ver" style="text-align:right;font-size:11px;margin-top:6px"></div>
 </div>
 </div>
 
@@ -93,6 +94,7 @@ const END_HOUR   = 21;  // 再生終了（時）
 const END_MINUTE = 30;  // 再生終了（分）→ 21:30
 const LIST_URL   = 'today.json';
 const REPO       = 'yt-bgm-temp/bgm';   // 投票の保存先
+const VERSION    = '2026-12-25-3';      // ページを直したら必ず変える（開いたままの古いページを見つけるため）
 const VOTES_PATH = 'votes.json';
 const TRIMS_URL  = 'trims.json';        // 曲ごとの再生範囲（秒）
 const TOKEN_KEY  = 'bgm_github_token';
@@ -124,9 +126,21 @@ function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return n
 function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
 function lsDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
 
+// ===== 開いたままの古いページを新しくする（再生中は止めない） =====
+async function checkVersion() {
+  if (isPlaying || startPending) return;
+  try {
+    const res = await fetch('index.html?t=' + Date.now(), { cache: 'no-store' });
+    const m = res.ok && (await res.text()).match(/const VERSION\s*=\s*'([\w-]+)'/);
+    if (!m || m[1] === VERSION || isPlaying || startPending) return;
+    if (new URLSearchParams(location.search).get('v') === m[1]) return; // 1回だけ試す
+    location.replace(location.pathname + '?v=' + m[1]);
+  } catch (e) { /* 通信できないときは今のまま */ }
+}
+
 // ===== リストの読み込み =====
 async function loadList() {
-  loadTrims();
+  await loadTrims();
   try {
     const res = await fetch(LIST_URL + '?t=' + Date.now(), { cache: 'no-store' });
     if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -208,7 +222,8 @@ function renderList() {
     if (mine === 'remove' && askReason()) li.appendChild(reasonRow(t));
     ol.appendChild(li);
   });
-  $('now').textContent = isPlaying ? label(tracks[index]) : '—';
+  const cut = isPlaying && tracks[index] && trims[tracks[index].id] && trims[tracks[index].id].end;
+  $('now').textContent = isPlaying ? label(tracks[index]) + (cut ? '（' + Math.floor(cut / 60) + ':' + String(cut % 60).padStart(2, '0') + 'まで）' : '') : '—';
   const n = nextPlayableIndex();
   $('next').textContent = n === -1 ? '—' : label(tracks[n]);
   $('appLink').href = 'https://www.youtube.com/watch_videos?video_ids=' + tracks.filter(t => !t.removed).map(t => t.id).join(',');
@@ -232,7 +247,11 @@ function playCurrent() {
   loadedDate = listDate;
   const trim = trims[tracks[index].id] || {};
   cutArmed = false;
-  player.loadVideoById(trim.start > 0 ? { videoId: tracks[index].id, startSeconds: trim.start } : tracks[index].id);
+  // 終了位置は YouTube のプレイヤー自身にも渡す（画面が裏に回っていても止まるように）
+  const opts = { videoId: tracks[index].id };
+  if (trim.start > 0) opts.startSeconds = trim.start;
+  if (trim.end > 0) opts.endSeconds = trim.end;
+  player.loadVideoById(opts);
   renderList();
 }
 
@@ -256,6 +275,7 @@ function onStateChange(e) {
     requestWakeLock();
     renderList(); updateButton();
   } else if (e.data === YT.PlayerState.ENDED) {
+    cutArmed = false;
     next();
   } else if (e.data === YT.PlayerState.PAUSED) {
     isPlaying = false; renderList(); updateButton();
@@ -314,7 +334,7 @@ setInterval(() => {
   // 読み込み直後は前の曲の位置が返ることがあるので、終了位置より前にいるのを確かめてから働かせる
   const now = player.getCurrentTime();
   if (now < trim.end) cutArmed = true;
-  else if (cutArmed) { cutArmed = false; next(); }
+  else if (cutArmed && now >= trim.end + 0.7) { cutArmed = false; next(); }  // 途中で位置を動かすと上の指定が消えるための控え
 }, 300);
 
 async function loadTrims() {
@@ -589,11 +609,13 @@ function releaseWakeLock() { if (wakeLock) { wakeLock.release(); wakeLock = null
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState !== 'visible') return;
   if (isPlaying) requestWakeLock();
-  else refreshIfStale();  // 画面がついた時点で、今日のリストにしておく
+  else { refreshIfStale(); checkVersion(); }  // 画面がついた時点で、今日のリストと最新のページにしておく
 });
 
 // ===== 起動 =====
 loadList().then(() => { updateButton(); loadVotes(); });
+checkVersion();
+$('ver').textContent = '版 ' + VERSION;
 const s = document.createElement('script');
 s.src = 'https://www.youtube.com/iframe_api';
 document.head.appendChild(s);
