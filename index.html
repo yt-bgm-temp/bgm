@@ -84,6 +84,7 @@ const TOKEN_KEY  = 'bgm_github_token';
 // ===== 状態 =====
 let player = null, playerReady = false;
 let tracks = [], index = 0, errorStreak = 0, listDate = '';
+let queue = [], loopEnded = false;   // これから流す曲の番号（シャッフル済み）と、1周終わったかどうか
 let isPlaying = false, override = false, userStarted = false;
 let wakeLock = null, startCheckTimer = null;
 let votes = { tracks: {} };
@@ -115,11 +116,11 @@ async function loadList() {
     const valid = (Array.isArray(data.tracks) ? data.tracks : [])
       .filter(t => t && typeof t.id === 'string' && ID_RE.test(t.id));
     if (valid.length === 0) throw new Error('有効な曲がありません');
-    const changed = data.date !== listDate;
+    const changed = data.date !== listDate || valid.map(t => t.id).join() !== tracks.map(t => t.id).join();
     tracks = valid;
     listDate = data.date || '';
     markRemoved();
-    if (changed) index = 0;
+    if (changed) { queue = []; index = -1; index = Math.max(0, takeNext()); }
     $('theme').textContent = data.theme ? '今日のBGM：' + data.theme : '今日のBGM';
     $('date').textContent = listDate;
     const today = new Date().toLocaleDateString('sv-SE'); // YYYY-MM-DD
@@ -189,7 +190,7 @@ function renderList() {
     ol.appendChild(li);
   });
   $('now').textContent = isPlaying ? label(tracks[index]) : '—';
-  const n = nextPlayableIndex(index);
+  const n = nextPlayableIndex();
   $('next').textContent = n === -1 ? '—' : label(tracks[n]);
   $('appLink').href = 'https://www.youtube.com/watch_videos?video_ids=' + tracks.filter(t => !t.removed).map(t => t.id).join(',');
 }
@@ -220,6 +221,7 @@ function playIndex(i) {
   if (!inHours()) override = true;
   tracks[i].failed = false;
   index = i;
+  queue = queue.filter(x => x !== i);
   playCurrent();
   armStartCheck();
 }
@@ -250,27 +252,49 @@ function onError() {
   next();
 }
 
-// 外した曲を飛ばして次の曲の番号を返す（無ければ -1）
-function nextPlayableIndex(from) {
-  for (let k = 1; k <= tracks.length; k++) {
-    const j = (from + k) % tracks.length;
-    if (!tracks[j].removed) return j;
+// ===== 再生順（1周ごとにシャッフル） =====
+function shuffledOrder(avoid) {
+  const a = tracks.map((t, i) => i).filter(i => !tracks[i].removed && i !== avoid);
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
   }
-  return -1;
+  // 同じアーティストが続いたら、後ろの別のアーティストの曲と入れ替える
+  let prev = tracks[avoid] ? tracks[avoid].artist : null;
+  for (let i = 0; i < a.length; i++) {
+    if (tracks[a[i]].artist === prev) {
+      const j = a.findIndex((x, k) => k > i && tracks[x].artist !== prev);
+      if (j !== -1) [a[i], a[j]] = [a[j], a[i]];
+    }
+    prev = tracks[a[i]].artist;
+  }
+  // 今の曲は次の周の最後に回す（続けて流さない）
+  if (tracks[avoid] && !tracks[avoid].removed) a.push(avoid);
+  return a;
+}
+// 次に流す曲の番号を返す（無ければ -1）。今の周を流し切っていたら次の周を作る
+function nextPlayableIndex() {
+  queue = queue.filter(i => tracks[i] && !tracks[i].removed);
+  if (queue.length === 0) { queue = shuffledOrder(index); loopEnded = true; }
+  return queue.length ? queue[0] : -1;
+}
+function takeNext() {
+  const j = nextPlayableIndex();
+  if (j !== -1) queue.shift();
+  loopEnded = false;
+  return j;
 }
 
 async function next() {
-  const j = nextPlayableIndex(index);
-  if (j === -1) { isPlaying = false; setStatus('流せる曲がありません。'); updateButton(); return; }
-  if (j <= index) {
-    // 1周したらリストを読み直す（朝の更新を取り込む）
-    const before = listDate;
+  if (nextPlayableIndex() === -1) { isPlaying = false; setStatus('流せる曲がありません。'); updateButton(); return; }
+  let picked = false;
+  if (loopEnded) {
+    // 1周したらリストを読み直す（朝の更新を取り込む）。中身が変わっていれば最初の曲も選び直される
+    const before = tracks.map(t => t.id).join();
     await loadList();
-    index = (listDate !== before) ? 0 : j;
-    if (tracks[index] && tracks[index].removed) { const k = nextPlayableIndex(index); if (k !== -1) index = k; }
-  } else {
-    index = j;
+    picked = tracks.map(t => t.id).join() !== before;
   }
+  if (!picked) { const j = takeNext(); if (j !== -1) index = j; }
   if (!inHours() && !override) { stopForTime(); return; }
   playCurrent();
 }
@@ -306,7 +330,7 @@ $('playBtn').addEventListener('click', async () => {
   const state = player.getPlayerState ? player.getPlayerState() : -1;
   if (state === YT.PlayerState.PAUSED && loadedDate === listDate) player.playVideo();
   else {
-    if (tracks[index] && tracks[index].removed) { const k = nextPlayableIndex(index); if (k !== -1) index = k; }
+    if (tracks[index] && tracks[index].removed) { const k = takeNext(); if (k !== -1) index = k; }
     playCurrent();
   }
   armStartCheck();
@@ -437,7 +461,7 @@ setInterval(async () => {
     override = false;
     // ページを開いたまま翌朝になった場合、再生を試みる
     if (userStarted && !isPlaying && playerReady && new Date().getHours() === START_HOUR && new Date().getMinutes() === 0) {
-      await loadList(); index = 0; playCurrent();
+      await loadList(); playCurrent();
     }
   }
   updateButton();
