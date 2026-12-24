@@ -1,106 +1,206 @@
 {
-  "date": "2026-12-24",
-  "theme": "Café Music & Acoustic",
+  "date": "2026-12-25",
+  "theme": "Pop",
   "tracks": [
     {
-      "id": "rFqJk7PGt80",
-      "title": "You're Never Around",
-      "artist": "Lake Street Dive"
+      "id": "EM2Fnp_qnE8",
+      "title": "Underneath the Tree",
+      "artist": "Kelly Clarkson"
     },
     {
-      "id": "pqobRu9aR3M",
-      "title": "SPARKLE",
-      "artist": "山下達郎"
+      "id": "N000qglmmY0",
+      "title": "Levitating",
+      "artist": "Dua Lipa"
     },
     {
-      "id": "697uIRPdR-c",
-      "title": "Get Happy",
-      "artist": "H ZETTRIO"
+      "id": "oygrmJFKYZY",
+      "title": "Don't Start Now",
+      "artist": "Dua Lipa"
     },
     {
-      "id": "yG96RttfZtM",
-      "title": "Back Pocket",
-      "artist": "VULFPECK"
+      "id": "E07s5ZYygMg",
+      "title": "Watermelon Sugar",
+      "artist": "Harry Styles"
     },
     {
-      "id": "BGVBlc1LOsg",
-      "title": "クリスマスキャロルの頃には",
-      "artist": "稲垣潤一"
+      "id": "ArmDp-zijuc",
+      "title": "Super Shy",
+      "artist": "NewJeans"
     },
     {
-      "id": "Dkq3LD-4pmM",
-      "title": "Holly Jolly Christmas",
-      "artist": "Michael Bublé"
+      "id": "f5_wn8mexmM",
+      "title": "The Feels",
+      "artist": "TWICE"
     },
     {
-      "id": "pdv5n_Qgiw4",
-      "title": "Rocky Trail",
-      "artist": "Kings Of Convenience"
+      "id": "jhOVibLEDhA",
+      "title": "恋",
+      "artist": "星野源"
     },
     {
-      "id": "Z056hRt23Fo",
-      "title": "Remember Summer Days",
-      "artist": "杏里"
+      "id": "Jy-QS27q7lA",
+      "title": "ケセラセラ",
+      "artist": "Mrs. GREEN APPLE"
     },
     {
-      "id": "kQvT37OzkP8",
-      "title": "青春病",
+      "id": "UM9XNpgrqVk",
+      "title": "怪獣の花唄",
+      "artist": "Vaundy"
+    },
+    {
+      "id": "ru0K8uYEZWw",
+      "title": "CAN'T STOP THE FEELING!",
+      "artist": "Justin Timberlake"
+    },
+    {
+      "id": "psuRGfAaju4",
+      "title": "Fireflies",
+      "artist": "Owl City"
+    },
+    {
+      "id": "5NV6Rdv1a3I",
+      "title": "Get Lucky (feat. Pharrell Williams, Nile Rodgers)",
+      "artist": "Daft Punk"
+    },
+    {
+      "id": "4j2ZJAgdrGE",
+      "title": "traveling",
+      "artist": "宇多田ヒカル"
+    },
+    {
+      "id": "QUQsqBqxoR4",
+      "title": "Brave",
+      "artist": "Sara Bareilles"
+    },
+    {
+      "id": "QtXby3twMmI",
+      "title": "Adventure Of A Lifetime",
+      "artist": "Coldplay"
+    },
+    {
+      "id": "3ZT9_H4-hbM",
+      "title": "You Make It Feel Like Christmas (feat. Blake Shelton)",
+      "artist": "Gwen Stefani"
+    },
+    {
+      "id": "b7k0a5hYnSI",
+      "title": "Unwritten",
+      "artist": "Natasha Bedingfield"
+    },
+    {
+      "id": "BcqxLCWn-CE",
+      "title": "I Like Me Better",
+      "artist": "Lauv"
+    },
+    {
+      "id": "7PCkvCPvDXk",
+      "title": "All About That Bass",
+      "artist": "Meghan Trainor"
+    },
+    {
+      "id": "0CGVgAYJyjk",
+      "title": "Grace Kelly",
+      "artist": "MIKA"
+    },
+    {
+      "id": "7HgJIAUtICU",
+      "title": "踊り子",
+      "artist": "Vaundy"
+    },
+    {
+      "id": "88wHgiUAKoI",
+      "title": "Workin' Hard",
       "artist": "藤井風"
     },
     {
-      "id": "oWQl00LWEwE",
-      "title": "Put Your Records On",
-      "artist": "Corinne Bailey Rae"
+      "id": "E8gmARGvPlI",
+      "title": "Last Christmas",
+      "artist": "Wham!"
     },
     {
-      "id": "JWTfrS3OtAc",
-      "title": "9 P.M.",
-      "artist": "H ZETTRIO"
-    },
-    {
-      "id": "ecYV7rsg3WE",
-      "title": "星の蜃気楼",
-      "artist": "菊池桃子"
-    },
-    {
-      "id": "qHI3H7mYqgc",
-      "title": "Winter Wonderland",
-      "artist": "She & Him"
-    },
-    {
-      "id": "-8WTumwpvmg",
-      "title": "WINDY SUMMER",
-      "artist": "杏里"
-    },
-    {
-      "id": "BFkTu8Y1KLs",
-      "title": "Have It All",
+      "id": "EkHTsc9PU2A",
+      "title": "I'm Yours",
       "artist": "Jason Mraz"
     },
     {
-      "id": "ABYnqp-bxvg",
-      "title": "1234",
-      "artist": "Feist"
+      "id": "H5v3kku4y6Q",
+      "title": "As It Was",
+      "artist": "Harry Styles"
     },
     {
-      "id": "bn6pKkS6auU",
-      "title": "Good Together",
-      "artist": "Lake Street Dive"
+      "id": "JGwWNGJdvx8",
+      "title": "Shape of You",
+      "artist": "Ed Sheeran"
     },
     {
-      "id": "XJuAm9TX0RM",
-      "title": "Hang Your Lights",
-      "artist": "Jamie Cullum"
+      "id": "LJkn2qqtijk",
+      "title": "Catch the Moment",
+      "artist": "LiSA"
     },
     {
-      "id": "I5bsop0gSPU",
-      "title": "CIRCUS TOWN",
-      "artist": "山下達郎"
+      "id": "LUjn3RpkcKY",
+      "title": "Mistletoe",
+      "artist": "Justin Bieber"
     },
     {
-      "id": "BnV5i_PAg-Q",
-      "title": "Den-en",
-      "artist": "H ZETTRIO"
+      "id": "LjhCEhWiKXk",
+      "title": "Just The Way You Are",
+      "artist": "Bruno Mars"
+    },
+    {
+      "id": "nPvuNsRccVw",
+      "title": "Treasure",
+      "artist": "Bruno Mars"
+    },
+    {
+      "id": "nlR0MkrRklg",
+      "title": "Santa Tell Me",
+      "artist": "Ariana Grande"
+    },
+    {
+      "id": "onhBN0qkUcE",
+      "title": "花占い",
+      "artist": "Vaundy"
+    },
+    {
+      "id": "x2rvSf0STBM",
+      "title": "ダンスホール",
+      "artist": "Mrs. GREEN APPLE"
+    },
+    {
+      "id": "y6Sxv-sUYtM",
+      "title": "Happy",
+      "artist": "Pharrell Williams"
+    },
+    {
+      "id": "yXQViqx6GMY",
+      "title": "All I Want For Christmas Is You",
+      "artist": "Mariah Carey"
+    },
+    {
+      "id": "nuU2YHtxMik",
+      "title": "真夜中のドア〜stay with me",
+      "artist": "松原みき"
+    },
+    {
+      "id": "T_lC2O1oIew",
+      "title": "Plastic Love",
+      "artist": "竹内まりや"
+    },
+    {
+      "id": "kqxSAmQbfxA",
+      "title": "すてきなホリデイ",
+      "artist": "竹内まりや"
+    },
+    {
+      "id": "BY8vuRv5NqM",
+      "title": "CAT'S EYE -2000-",
+      "artist": "杏里"
+    },
+    {
+      "id": "dqUdI4AIDF0",
+      "title": "Upside Down",
+      "artist": "Jack Johnson"
     }
   ]
 }
