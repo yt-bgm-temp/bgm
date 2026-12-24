@@ -3,6 +3,8 @@
 
   candidates DATE  その日に使える過去の曲を、使うべき順に表示する
   check            today.json を検査する（問題があれば終了コード 1）
+  season 種類 [ID …]  今日の新しい曲のうち、季節・イベント向けの曲に印を付ける（1曲もなければ season none）
+                   印の付いた曲は、その時期だけ使える。種類は SEASONS を参照。any は「いつでも使える」
   update           today.json の内容を library.json と history.json に記録する（同じ日は上書き）
 
 library.json: {"tracks": {"動画ID": {"title", "artist", "day": 最初に選ばれた曜日(月=0), "dates": [使った日]}}}
@@ -21,6 +23,32 @@ NEW_GAP_KEEP = 30  # history.json に残す日数
 NAMES = ["Lo-fi / Chill", "Jazz", "Instrumental", "Café Music & Acoustic", "Pop",
          "Movie & Anime Instrumentals", "Bossa Nova & Soft Soul"]
 NEAR = {0: [1], 1: [6, 0], 2: [5], 3: [4, 6], 4: [3], 5: [2], 6: [1, 3]}
+
+
+# 種類: (呼び名, 始まり, 終わり)。この期間の外では使えない
+SEASONS = {
+    "xmas": ("クリスマス", "12-01", "12-25"), "newyear": ("年末年始", "12-26", "01-07"),
+    "winter": ("冬", "12-01", "02-29"), "valentine": ("バレンタイン", "02-01", "02-14"),
+    "whiteday": ("ホワイトデー", "03-01", "03-14"), "spring": ("春", "03-01", "05-31"),
+    "rainy": ("梅雨", "06-01", "07-15"), "summer": ("夏", "07-01", "08-31"),
+    "autumn": ("秋", "09-01", "11-30"), "halloween": ("ハロウィン", "10-01", "10-31"),
+}
+# 印がなくても、曲名からクリスマスの曲と分かるもの
+XMAS = re.compile(r"christmas|x[’']?mas|\bsanta\b(?! (?:monica|fe|cruz|lucia))|mistletoe|sleigh|jingle|let it snow"
+                  r"|winter wonderland|tannenbaum|silent night|\bno[eë]l\b|navidad|rudolph|クリスマス|サンタ(?!ナ)|聖夜|きよしこの夜", re.I)
+
+
+def season_of(lib, i, title):
+    s = lib.get("seasons", {}).get(i)
+    return s if s else ("xmas" if XMAS.search(title) else None)
+
+
+def in_season(kind, date):
+    if kind not in SEASONS:
+        return True
+    _, a, b = SEASONS[kind]
+    d = date[5:]
+    return a <= d <= b if a <= b else (d >= a or d <= b)
 
 
 def load(path, default):
@@ -52,7 +80,8 @@ def votes():
 
 
 def candidates(date):
-    lib = load("library.json", {"tracks": {}})["tracks"]
+    full = load("library.json", {"tracks": {}})
+    lib, off = full["tracks"], 0
     ng, good = votes()
     wd = dt.date.fromisoformat(date).weekday()
     for rank, day in enumerate([wd] + NEAR[wd]):
@@ -60,6 +89,9 @@ def candidates(date):
         for i, e in lib.items():
             last = last_before(e, date)
             if i in ng or e["day"] != day or last is None or days(last, date) < GAP:
+                continue
+            if not in_season(season_of(full, i, e["title"]), date):
+                off += 1
                 continue
             rows.append((i in good, len(e["dates"]), last, i, e))
         kind = "同じテーマ" if rank == 0 else "近いテーマ（同じテーマで足りないときだけ）"
@@ -72,12 +104,33 @@ def candidates(date):
             print(f"### {title}　{len(group)}曲")
             for _, n, last, i, e in group:
                 print(f"{i}  {e['title']} / {e['artist']}  （使用{n}回、前回{last}）")
+    print(f"\n（ほかに、時期が合わない季節の曲 {off}曲は表示していない）")
+
+
+def season(kind, ids):
+    if kind not in SEASONS and kind not in ("none", "any"):
+        sys.exit("種類は次のどれか: none any " + " ".join(SEASONS))
+    t, lib = load("today.json", None), load("library.json", {"tracks": {}})
+    known = set(lib["tracks"]) | {x["id"] for x in t["tracks"]}
+    bad = [i for i in ids if i not in known]
+    if bad:
+        sys.exit("today.json にも台帳にもない動画ID: " + " ".join(bad))
+    if kind != "none":
+        for i in ids:
+            lib.setdefault("seasons", {})[i] = kind
+    lib["season_reviewed"] = {"date": t["date"], "ids": [x["id"] for x in t["tracks"]]}
+    save("library.json", lib)
+    print("印を付けました:", kind, " ".join(ids))
 
 
 def check():
     errs, warns = [], []
     t = load("today.json", None)
-    lib = load("library.json", {"tracks": {}})["tracks"]
+    full = load("library.json", {"tracks": {}})
+    lib = full["tracks"]
+    rv = full.get("season_reviewed", {})
+    reviewed = set(rv.get("ids", [])) if rv.get("date") == t["date"] else set()
+    pending = []
     ng, good = votes()
     if set(t) != {"date", "theme", "tracks"}:
         errs.append("today.json のキーは date / theme / tracks だけにする")
@@ -95,6 +148,11 @@ def check():
         if x["id"] in ng:
             errs.append(f"{name}: 🚫が付いている")
         last = last_before(lib[x["id"]], t["date"]) if x["id"] in lib else None
+        kind = season_of(full, x["id"], x["title"])
+        if not in_season(kind, t["date"]):
+            errs.append(f"{name}: {SEASONS[kind][0]}の曲なので、今の時期は使わない")
+        if not last and x["id"] not in reviewed:
+            pending.append(x["id"])
         if last:
             past += 1
             liked += x["id"] in good
@@ -103,6 +161,11 @@ def check():
     for a, n in collections.Counter(x["artist"] for x in t["tracks"]).items():
         if n > 3:
             errs.append(f"{a}: 同じアーティストが{n}曲（3曲まで）")
+    if pending:
+        errs.append(f"新しい曲{len(pending)}曲の季節の印がまだ。クリスマス・雪・桜など、その時期にしか合わない曲があれば "
+                    "`python3 tools/library.py season 種類 動画ID …` を種類ごとに実行する（種類: " +
+                    "、".join(f"{k}={v[0]}" for k, v in SEASONS.items()) +
+                    "）。1曲もなければ `python3 tools/library.py season none`。曲名に夏などの言葉があるだけで、いつ聴いても合う曲には付けない")
     if liked > GOOD_MAX:
         errs.append(f"過去の曲に👍の曲が{liked}曲ある（{GOOD_MAX}曲まで。超えた分は👍のない曲に替える）")
     print(f"{t['date']} {t['theme']}：全{len(ids)}曲（新しい曲 {len(ids) - past}、過去の曲 {past}、うち👍 {liked}）")
@@ -138,6 +201,8 @@ if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else ""
     if cmd == "candidates" and len(sys.argv) == 3:
         candidates(sys.argv[2])
+    elif cmd == "season" and len(sys.argv) > 2:
+        season(sys.argv[2], sys.argv[3:])
     elif cmd == "check":
         sys.exit(check())
     elif cmd == "update":
