@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0f1115">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
 <title>今日のBGM</title>
 <style>
   :root { --bg:#0f1115; --card:#1a1d24; --text:#e8e9ec; --muted:#9aa0ab; --accent:#4f8cff; --warn:#ffb454; --good:#3ecf8e; --bad:#ff6b6b; }
@@ -94,7 +97,7 @@ const END_HOUR   = 21;  // 再生終了（時）
 const END_MINUTE = 30;  // 再生終了（分）→ 21:30
 const LIST_URL   = 'today.json';
 const REPO       = 'yt-bgm-temp/bgm';   // 投票の保存先
-const VERSION    = '2026-12-25-4';      // ページを直したら必ず変える（開いたままの古いページを見つけるため）
+const VERSION    = '2026-12-26-1';      // ページを直したら必ず変える（開いたままの古いページを見つけるため）
 const VOTES_PATH = 'votes.json';
 const TRIMS_URL  = 'trims.json';        // 曲ごとの再生範囲（秒）
 const TOKEN_KEY  = 'bgm_github_token';
@@ -112,6 +115,9 @@ const votePending = new Set(); // 保存中の曲
 
 const $ = (id) => document.getElementById(id);
 const ID_RE = /^[A-Za-z0-9_-]{11}$/;
+
+// ホーム画面のアプリ（Android）から開いたときは、時間内なら押さなくても再生を始める
+const AUTO = new URLSearchParams(location.search).get('auto') === '1';
 
 function inHours(d = new Date()) {
   const h = d.getHours();
@@ -134,7 +140,7 @@ async function checkVersion() {
     const m = res.ok && (await res.text()).match(/const VERSION\s*=\s*'([\w-]+)'/);
     if (!m || m[1] === VERSION || isPlaying || startPending) return;
     if (new URLSearchParams(location.search).get('v') === m[1]) return; // 1回だけ試す
-    location.replace(location.pathname + '?v=' + m[1]);
+    location.replace(location.pathname + '?v=' + m[1] + (AUTO ? '&auto=1' : ''));
   } catch (e) { /* 通信できないときは今のまま */ }
 }
 
@@ -620,8 +626,18 @@ document.addEventListener('visibilitychange', () => {
 });
 
 // ===== 起動 =====
-loadList().then(() => { updateButton(); loadVotes(); });
-checkVersion();
+const listReady = loadList().then(async () => { updateButton(); await loadVotes(); });
+const versionReady = checkVersion();
+if (AUTO) autoStart();
+async function autoStart() {
+  userStarted = true;  // 9時より前に開いたときは、9時になったら始める
+  await Promise.race([Promise.all([listReady, versionReady]), new Promise(r => setTimeout(r, 8000))]);
+  for (let i = 0; i < 60 && !(playerReady && tracks.length); i++) await new Promise(r => setTimeout(r, 500));
+  if (!inHours() || isPlaying || startPending || !playerReady || !tracks.length) return;
+  if (tracks[index] && tracks[index].removed) { const k = takeNext(); if (k !== -1) index = k; }
+  playCurrent();
+  armStartCheck();
+}
 $('ver').textContent = '版 ' + VERSION;
 const s = document.createElement('script');
 s.src = 'https://www.youtube.com/iframe_api';
