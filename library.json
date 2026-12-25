@@ -295,7 +295,8 @@
    "artist": "押尾コータロー",
    "day": 2,
    "dates": [
-    "2026-12-16"
+    "2026-12-16",
+    "2026-12-26"
    ]
   },
   "SHUwKYkmGVo": {
@@ -311,7 +312,8 @@
    "artist": "jizue",
    "day": 2,
    "dates": [
-    "2026-12-16"
+    "2026-12-16",
+    "2026-12-26"
    ]
   },
   "lAOKk8m3Uro": {
@@ -319,8 +321,7 @@
    "artist": "Nobuo Uematsu (SQUARE ENIX MUSIC)",
    "day": 2,
    "dates": [
-    "2026-12-16",
-    "2026-12-26"
+    "2026-12-16"
    ]
   },
   "yg_rZhpMuWA": {
@@ -336,7 +337,8 @@
    "artist": "DEPAPEPE",
    "day": 2,
    "dates": [
-    "2026-12-16"
+    "2026-12-16",
+    "2026-12-26"
    ]
   },
   "kWRW17POkuI": {
@@ -369,8 +371,7 @@
    "artist": "Nobuo Uematsu (SQUARE ENIX MUSIC)",
    "day": 2,
    "dates": [
-    "2026-12-16",
-    "2026-12-26"
+    "2026-12-16"
    ]
   },
   "6XJBDX3Z0BY": {
@@ -394,7 +395,8 @@
    "artist": "押尾コータロー",
    "day": 2,
    "dates": [
-    "2026-12-16"
+    "2026-12-16",
+    "2026-12-26"
    ]
   },
   "cy4rW-bRWoQ": {
@@ -1401,25 +1403,9 @@
     "2026-12-25"
    ]
   },
-  "wDoDYEFIMas": {
-   "title": "The Pink Panther Theme",
-   "artist": "Henry Mancini",
-   "day": 5,
-   "dates": [
-    "2026-12-26"
-   ]
-  },
   "EbI2nl3Duf8": {
    "title": "Baby Elephant Walk",
    "artist": "Henry Mancini & His Orchestra",
-   "day": 5,
-   "dates": [
-    "2026-12-26"
-   ]
-  },
-  "QbaVb0kYiys": {
-   "title": "Ratatouille Main Theme",
-   "artist": "Michael Giacchino",
    "day": 5,
    "dates": [
     "2026-12-26"
@@ -1449,22 +1435,6 @@
     "2026-12-26"
    ]
   },
-  "3ZEerOx9wxA": {
-   "title": "Bigger Than Us (From \"Soul\")",
-   "artist": "Jon Batiste",
-   "day": 5,
-   "dates": [
-    "2026-12-26"
-   ]
-  },
-  "leZsqe2w5AY": {
-   "title": "The Winner Is (Little Miss Sunshine)",
-   "artist": "DeVotchKa & Mychael Danna",
-   "day": 5,
-   "dates": [
-    "2026-12-26"
-   ]
-  },
   "FZW4Bg0bUro": {
    "title": "THEME FROM LUPIN THE THIRD '89 (Lupintic Five Version)",
    "artist": "Yuji Ohno & Lupintic Five",
@@ -1473,40 +1443,8 @@
     "2026-12-26"
    ]
   },
-  "qJ_eUwkxvtI": {
-   "title": "WALTZ for ZIZI (Cowboy Bebop)",
-   "artist": "SEATBELTS",
-   "day": 5,
-   "dates": [
-    "2026-12-26"
-   ]
-  },
-  "1V5l_LbmWlQ": {
-   "title": "Herman's Habit (La La Land)",
-   "artist": "Justin Hurwitz",
-   "day": 5,
-   "dates": [
-    "2026-12-26"
-   ]
-  },
-  "Lft6Eyh0cng": {
-   "title": "Summer Montage / Madeline (La La Land)",
-   "artist": "Justin Hurwitz",
-   "day": 5,
-   "dates": [
-    "2026-12-26"
-   ]
-  },
   "4RzS8SUzVjc": {
    "title": "Merry-Go-Round of Life (from 'Howl's Moving Castle')",
-   "artist": "Joe Hisaishi",
-   "day": 5,
-   "dates": [
-    "2026-12-26"
-   ]
-  },
-  "eu_xeanv3Ek": {
-   "title": "My Neighbor Totoro (from 'My Neighbor Totoro')",
    "artist": "Joe Hisaishi",
    "day": 5,
    "dates": [
@@ -1521,17 +1459,49 @@
     "2026-12-26"
    ]
   },
-  "sFbqP8YOsTI": {
-   "title": "Portorosso (From \"Luca\")",
-   "artist": "Dan Romer",
+  "SPPEcv2cEcc": {
+   "title": "The Incredits (From \"The Incredibles\")",
+   "artist": "Michael Giacchino",
    "day": 5,
    "dates": [
     "2026-12-26"
    ]
   },
-  "duPMC7IEcFE": {
-   "title": "Mr. Moustafa (The Grand Budapest Hotel)",
-   "artist": "Alexandre Desplat",
+  "ayMPmc0_2r8": {
+   "title": "Monsters, Inc. (From \"Monsters, Inc.\")",
+   "artist": "Randy Newman",
+   "day": 5,
+   "dates": [
+    "2026-12-26"
+   ]
+  },
+  "rzSEEq8ipfY": {
+   "title": "ZENIGATA MARCH",
+   "artist": "Yuji Ohno & Lupintic Five",
+   "day": 5,
+   "dates": [
+    "2026-12-26"
+   ]
+  },
+  "xTR6gYmUyOE": {
+   "title": "PIANO BLACK (Cowboy Bebop)",
+   "artist": "SEATBELTS",
+   "day": 5,
+   "dates": [
+    "2026-12-26"
+   ]
+  },
+  "-9418UL5Dag": {
+   "title": "MADNESS (from \"Porco Rosso\")",
+   "artist": "Joe Hisaishi",
+   "day": 5,
+   "dates": [
+    "2026-12-26"
+   ]
+  },
+  "0VypJputL_4": {
+   "title": "Learning The Ropes (Catch Me If You Can)",
+   "artist": "John Williams",
    "day": 5,
    "dates": [
     "2026-12-26"
@@ -1572,28 +1542,26 @@
  "season_reviewed": {
   "date": "2026-12-26",
   "ids": [
-   "wDoDYEFIMas",
+   "SPPEcv2cEcc",
+   "ayMPmc0_2r8",
+   "YQgTMauiAAY",
+   "FZW4Bg0bUro",
+   "rzSEEq8ipfY",
+   "xTR6gYmUyOE",
+   "-9418UL5Dag",
+   "f7W9b963dRA",
    "EbI2nl3Duf8",
-   "QbaVb0kYiys",
+   "0VypJputL_4",
+   "4RzS8SUzVjc",
    "2XW0GnQGFZE",
    "S3jmcjyzRI0",
-   "YQgTMauiAAY",
-   "3ZEerOx9wxA",
-   "leZsqe2w5AY",
-   "FZW4Bg0bUro",
-   "qJ_eUwkxvtI",
-   "1V5l_LbmWlQ",
-   "Lft6Eyh0cng",
-   "4RzS8SUzVjc",
-   "eu_xeanv3Ek",
-   "f7W9b963dRA",
-   "sFbqP8YOsTI",
-   "duPMC7IEcFE",
-   "7W91I53ItQs",
    "l0GN40EL1VU",
+   "7W91I53ItQs",
    "Puh-0-Kricg",
-   "lAOKk8m3Uro",
-   "pnjo3UUa30E"
+   "O9JWWHTNmgM",
+   "21XPHYOS6zw",
+   "q8NISkRsruU",
+   "Q1FXP-MoTDs"
   ]
  }
 }
