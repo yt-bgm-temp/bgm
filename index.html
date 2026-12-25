@@ -289,7 +289,7 @@ function onStateChange(e) {
 }
 
 // 再生できない動画（2: IDが不正、100: 削除・非公開、101/150: 埋め込み不可・地域制限など）は、
-// 🚫「再生できない・アクセス制限」として自動で記録する（トークンがあり、まだ投票していない曲だけ）
+// 🚫「再生できない」として自動で記録する（トークンがあり、まだ投票していない曲だけ）
 const BLOCKED_CODES = [2, 100, 101, 150];
 function onError(e) {
   const t = tracks[index];
@@ -481,7 +481,8 @@ const REASONS = [
   ['sound', '音が不快・激しい'],
   ['slow',  'ゆったりしすぎ'],
   ['extra', '台詞・歓声・宣伝が入る'],
-  ['blocked', '再生できない・アクセス制限']
+  ['blocked', '再生できない'],
+  ['unofficial', '公式ではない']
 ];
 const REASON_KEY = 'bgm_ask_reason';
 let reasonOpen = null; // 理由の選択肢を開いている曲
