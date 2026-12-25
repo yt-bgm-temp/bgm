@@ -277,7 +277,8 @@
    "artist": "Nobuo Uematsu (SQUARE ENIX MUSIC)",
    "day": 2,
    "dates": [
-    "2026-12-16"
+    "2026-12-16",
+    "2026-12-26"
    ]
   },
   "7W91I53ItQs": {
@@ -285,7 +286,8 @@
    "artist": "DEPAPEPE",
    "day": 2,
    "dates": [
-    "2026-12-16"
+    "2026-12-16",
+    "2026-12-26"
    ]
   },
   "q8NISkRsruU": {
@@ -317,7 +319,8 @@
    "artist": "Nobuo Uematsu (SQUARE ENIX MUSIC)",
    "day": 2,
    "dates": [
-    "2026-12-16"
+    "2026-12-16",
+    "2026-12-26"
    ]
   },
   "yg_rZhpMuWA": {
@@ -349,7 +352,8 @@
    "artist": "Joe Hisaishi",
    "day": 2,
    "dates": [
-    "2026-12-16"
+    "2026-12-16",
+    "2026-12-26"
    ]
   },
   "OaSIqoEPU3o": {
@@ -365,7 +369,8 @@
    "artist": "Nobuo Uematsu (SQUARE ENIX MUSIC)",
    "day": 2,
    "dates": [
-    "2026-12-16"
+    "2026-12-16",
+    "2026-12-26"
    ]
   },
   "6XJBDX3Z0BY": {
@@ -1395,6 +1400,142 @@
    "dates": [
     "2026-12-25"
    ]
+  },
+  "wDoDYEFIMas": {
+   "title": "The Pink Panther Theme",
+   "artist": "Henry Mancini",
+   "day": 5,
+   "dates": [
+    "2026-12-26"
+   ]
+  },
+  "EbI2nl3Duf8": {
+   "title": "Baby Elephant Walk",
+   "artist": "Henry Mancini & His Orchestra",
+   "day": 5,
+   "dates": [
+    "2026-12-26"
+   ]
+  },
+  "QbaVb0kYiys": {
+   "title": "Ratatouille Main Theme",
+   "artist": "Michael Giacchino",
+   "day": 5,
+   "dates": [
+    "2026-12-26"
+   ]
+  },
+  "2XW0GnQGFZE": {
+   "title": "Bundle of Joy (From \"Inside Out\")",
+   "artist": "Michael Giacchino",
+   "day": 5,
+   "dates": [
+    "2026-12-26"
+   ]
+  },
+  "S3jmcjyzRI0": {
+   "title": "Married Life (From \"Up\")",
+   "artist": "Michael Giacchino",
+   "day": 5,
+   "dates": [
+    "2026-12-26"
+   ]
+  },
+  "YQgTMauiAAY": {
+   "title": "Born to Play (From \"Soul\")",
+   "artist": "Jon Batiste",
+   "day": 5,
+   "dates": [
+    "2026-12-26"
+   ]
+  },
+  "3ZEerOx9wxA": {
+   "title": "Bigger Than Us (From \"Soul\")",
+   "artist": "Jon Batiste",
+   "day": 5,
+   "dates": [
+    "2026-12-26"
+   ]
+  },
+  "leZsqe2w5AY": {
+   "title": "The Winner Is (Little Miss Sunshine)",
+   "artist": "DeVotchKa & Mychael Danna",
+   "day": 5,
+   "dates": [
+    "2026-12-26"
+   ]
+  },
+  "FZW4Bg0bUro": {
+   "title": "THEME FROM LUPIN THE THIRD '89 (Lupintic Five Version)",
+   "artist": "Yuji Ohno & Lupintic Five",
+   "day": 5,
+   "dates": [
+    "2026-12-26"
+   ]
+  },
+  "qJ_eUwkxvtI": {
+   "title": "WALTZ for ZIZI (Cowboy Bebop)",
+   "artist": "SEATBELTS",
+   "day": 5,
+   "dates": [
+    "2026-12-26"
+   ]
+  },
+  "1V5l_LbmWlQ": {
+   "title": "Herman's Habit (La La Land)",
+   "artist": "Justin Hurwitz",
+   "day": 5,
+   "dates": [
+    "2026-12-26"
+   ]
+  },
+  "Lft6Eyh0cng": {
+   "title": "Summer Montage / Madeline (La La Land)",
+   "artist": "Justin Hurwitz",
+   "day": 5,
+   "dates": [
+    "2026-12-26"
+   ]
+  },
+  "4RzS8SUzVjc": {
+   "title": "Merry-Go-Round of Life (from 'Howl's Moving Castle')",
+   "artist": "Joe Hisaishi",
+   "day": 5,
+   "dates": [
+    "2026-12-26"
+   ]
+  },
+  "eu_xeanv3Ek": {
+   "title": "My Neighbor Totoro (from 'My Neighbor Totoro')",
+   "artist": "Joe Hisaishi",
+   "day": 5,
+   "dates": [
+    "2026-12-26"
+   ]
+  },
+  "f7W9b963dRA": {
+   "title": "El Baile Madrigal (From \"Encanto\")",
+   "artist": "Germaine Franco",
+   "day": 5,
+   "dates": [
+    "2026-12-26"
+   ]
+  },
+  "sFbqP8YOsTI": {
+   "title": "Portorosso (From \"Luca\")",
+   "artist": "Dan Romer",
+   "day": 5,
+   "dates": [
+    "2026-12-26"
+   ]
+  },
+  "duPMC7IEcFE": {
+   "title": "Mr. Moustafa (The Grand Budapest Hotel)",
+   "artist": "Alexandre Desplat",
+   "day": 5,
+   "dates": [
+    "2026-12-26"
+   ]
   }
  },
  "seasons": {
@@ -1429,48 +1570,30 @@
   "LfuOAdshg4w": "winter"
  },
  "season_reviewed": {
-  "date": "2026-12-25",
+  "date": "2026-12-26",
   "ids": [
-   "EM2Fnp_qnE8",
-   "N000qglmmY0",
-   "oygrmJFKYZY",
-   "E07s5ZYygMg",
-   "ArmDp-zijuc",
-   "f5_wn8mexmM",
-   "jhOVibLEDhA",
-   "eHx--ZtG_Ds",
-   "UM9XNpgrqVk",
-   "ru0K8uYEZWw",
-   "psuRGfAaju4",
-   "5NV6Rdv1a3I",
-   "4j2ZJAgdrGE",
-   "QUQsqBqxoR4",
-   "QtXby3twMmI",
-   "3ZT9_H4-hbM",
-   "b7k0a5hYnSI",
-   "BcqxLCWn-CE",
-   "7PCkvCPvDXk",
-   "0CGVgAYJyjk",
-   "7HgJIAUtICU",
-   "88wHgiUAKoI",
-   "E8gmARGvPlI",
-   "EkHTsc9PU2A",
-   "H5v3kku4y6Q",
-   "JGwWNGJdvx8",
-   "LJkn2qqtijk",
-   "LUjn3RpkcKY",
-   "LjhCEhWiKXk",
-   "nPvuNsRccVw",
-   "nlR0MkrRklg",
-   "onhBN0qkUcE",
-   "x2rvSf0STBM",
-   "y6Sxv-sUYtM",
-   "yXQViqx6GMY",
-   "nuU2YHtxMik",
-   "T_lC2O1oIew",
-   "kqxSAmQbfxA",
-   "BY8vuRv5NqM",
-   "dqUdI4AIDF0"
+   "wDoDYEFIMas",
+   "EbI2nl3Duf8",
+   "QbaVb0kYiys",
+   "2XW0GnQGFZE",
+   "S3jmcjyzRI0",
+   "YQgTMauiAAY",
+   "3ZEerOx9wxA",
+   "leZsqe2w5AY",
+   "FZW4Bg0bUro",
+   "qJ_eUwkxvtI",
+   "1V5l_LbmWlQ",
+   "Lft6Eyh0cng",
+   "4RzS8SUzVjc",
+   "eu_xeanv3Ek",
+   "f7W9b963dRA",
+   "sFbqP8YOsTI",
+   "duPMC7IEcFE",
+   "7W91I53ItQs",
+   "l0GN40EL1VU",
+   "Puh-0-Kricg",
+   "lAOKk8m3Uro",
+   "pnjo3UUa30E"
   ]
  }
 }
