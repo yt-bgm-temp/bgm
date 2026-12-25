@@ -1,6 +1,6 @@
 {
   "date": "2026-12-26",
-  "theme": "Movie & Anime Instrumentals",
+  "theme": "Movie & Anime",
   "tracks": [
     {
       "id": "ayMPmc0_2r8",
@@ -11,16 +11,6 @@
       "id": "FZW4Bg0bUro",
       "title": "THEME FROM LUPIN THE THIRD '89 (Lupintic Five Version)",
       "artist": "Yuji Ohno & Lupintic Five"
-    },
-    {
-      "id": "rzSEEq8ipfY",
-      "title": "ZENIGATA MARCH",
-      "artist": "Yuji Ohno & Lupintic Five"
-    },
-    {
-      "id": "xTR6gYmUyOE",
-      "title": "PIANO BLACK (Cowboy Bebop)",
-      "artist": "SEATBELTS"
     },
     {
       "id": "-9418UL5Dag",
@@ -35,7 +25,7 @@
     {
       "id": "EbI2nl3Duf8",
       "title": "Baby Elephant Walk",
-      "artist": "Henry Mancini & His Orchestra"
+      "artist": "Henry Mancini"
     },
     {
       "id": "4RzS8SUzVjc",
@@ -51,41 +41,6 @@
       "id": "S3jmcjyzRI0",
       "title": "Married Life (From \"Up\")",
       "artist": "Michael Giacchino"
-    },
-    {
-      "id": "l0GN40EL1VU",
-      "title": "Summer",
-      "artist": "Joe Hisaishi"
-    },
-    {
-      "id": "7W91I53ItQs",
-      "title": "Snow Dance",
-      "artist": "DEPAPEPE"
-    },
-    {
-      "id": "Puh-0-Kricg",
-      "title": "Town Theme [FINAL FANTASY V]",
-      "artist": "Nobuo Uematsu (SQUARE ENIX MUSIC)"
-    },
-    {
-      "id": "O9JWWHTNmgM",
-      "title": "START",
-      "artist": "DEPAPEPE"
-    },
-    {
-      "id": "21XPHYOS6zw",
-      "title": "翼～you are the HERO～",
-      "artist": "押尾コータロー"
-    },
-    {
-      "id": "q8NISkRsruU",
-      "title": "FLOWER",
-      "artist": "押尾コータロー"
-    },
-    {
-      "id": "Q1FXP-MoTDs",
-      "title": "days",
-      "artist": "jizue"
     },
     {
       "id": "PDSkFeMVNFs",
@@ -104,7 +59,7 @@
     },
     {
       "id": "1FliVTcX8bQ",
-      "title": "新時代",
+      "title": "新時代 (ウタ from ONE PIECE FILM RED)",
       "artist": "Ado"
     },
     {
@@ -114,38 +69,8 @@
     },
     {
       "id": "c6rP-YP4c5I",
-      "title": "Try Everything",
+      "title": "Try Everything (From \"Zootopia\")",
       "artist": "Shakira"
-    },
-    {
-      "id": "DNZUKm0ApEM",
-      "title": "You've Got a Friend in Me",
-      "artist": "Randy Newman"
-    },
-    {
-      "id": "9M7wORyssDo",
-      "title": "Another Day Of Sun",
-      "artist": "La La Land Cast"
-    },
-    {
-      "id": "CWnYIb2lqpo",
-      "title": "Another Day Of Sun",
-      "artist": "La La Land Cast"
-    },
-    {
-      "id": "GC_mV1IpjWA",
-      "title": "Under the Sea",
-      "artist": "Samuel E. Wright"
-    },
-    {
-      "id": "2-c0DFt6vK4",
-      "title": "ミスター",
-      "artist": "YOASOBI"
-    },
-    {
-      "id": "Fe93CLbHjxQ",
-      "title": "Ghostbusters",
-      "artist": "Ray Parker Jr."
     },
     {
       "id": "ltrMfT4Qz5Y",
@@ -153,44 +78,14 @@
       "artist": "Kenny Loggins"
     },
     {
+      "id": "DNZUKm0ApEM",
+      "title": "You've Got a Friend in Me (From \"Toy Story 4\")",
+      "artist": "Randy Newman"
+    },
+    {
       "id": "BuYf0taXoNw",
-      "title": "He's a Pirate",
+      "title": "He's a Pirate (Pirates of the Caribbean)",
       "artist": "Klaus Badelt"
-    },
-    {
-      "id": "n1KyvyrTWiM",
-      "title": "He's a Pirate",
-      "artist": "Klaus Badelt"
-    },
-    {
-      "id": "V74RoO1qoFo",
-      "title": "He's a Pirate",
-      "artist": "Klaus Badelt"
-    },
-    {
-      "id": "-4vKTf8f7qk",
-      "title": "He's a Pirate",
-      "artist": "Klaus Badelt"
-    },
-    {
-      "id": "_ZkYTB3xYVo",
-      "title": "El Matador Del Mar",
-      "artist": "Geoff Zanelli"
-    },
-    {
-      "id": "jk9Ejx4XbVg",
-      "title": "Cantina Band",
-      "artist": "John Williams"
-    },
-    {
-      "id": "L0PirS5nPsg",
-      "title": "¡Hola Casita!",
-      "artist": "Germaine Franco"
-    },
-    {
-      "id": "P03oz3jUdZU",
-      "title": "Back To The Future",
-      "artist": "Alan Silvestri"
     },
     {
       "id": "cgBvhmxun5M",
@@ -198,32 +93,17 @@
       "artist": "Alan Silvestri"
     },
     {
-      "id": "So70GbgBjsQ",
-      "title": "Axel F",
-      "artist": "Harold Faltermeyer"
+      "id": "IgQGqTvd29c",
+      "title": "Raiders March (Indiana Jones)",
+      "artist": "John Williams"
     },
     {
       "id": "i3z6K3cx8x4",
-      "title": "Axel F",
+      "title": "Axel F (From \"Beverly Hills Cop\")",
       "artist": "Harold Faltermeyer"
     },
     {
-      "id": "IgQGqTvd29c",
-      "title": "Raiders March",
-      "artist": "John Williams"
-    },
-    {
-      "id": "GKFcS7xP_JY",
-      "title": "The Raiders March",
-      "artist": "John Williams"
-    },
-    {
       "id": "O07WucFwdq8",
-      "title": "Mission: Impossible",
-      "artist": "Lalo Schifrin"
-    },
-    {
-      "id": "cSpGbYTZbpk",
       "title": "Mission: Impossible",
       "artist": "Lalo Schifrin"
     },
@@ -233,79 +113,214 @@
       "artist": "東京スカパラダイスオーケストラ"
     },
     {
-      "id": "dmBASgi9H9g",
-      "title": "ゴッドファーザー 愛のテーマ",
-      "artist": "東京スカパラダイスオーケストラ"
-    },
-    {
       "id": "sTGzrFrkXaw",
-      "title": "Ticket to Write",
+      "title": "Ticket to Write (Zootopia)",
       "artist": "Michael Giacchino"
     },
     {
-      "id": "P3zG-kGiNi8",
-      "title": "This Is Berk",
-      "artist": "John Powell"
-    },
-    {
-      "id": "IpPIK4T068s",
-      "title": "Test Drive",
-      "artist": "John Powell"
-    },
-    {
       "id": "1fue7OUT-Xk",
-      "title": "Level Complete",
+      "title": "Level Complete (The Super Mario Bros. Movie)",
       "artist": "Brian Tyler"
     },
     {
       "id": "_NWrPp8QxZI",
-      "title": "Superstars",
+      "title": "Superstars (The Super Mario Bros. Movie)",
       "artist": "Brian Tyler"
     },
     {
       "id": "NhOGgNk6VpE",
-      "title": "World 1-1",
+      "title": "World 1-1 (The Super Mario Bros. Movie)",
       "artist": "Brian Tyler"
     },
     {
       "id": "Eptuhfif-4Y",
-      "title": "Kevin, Stuart and Bob",
-      "artist": "Heitor Pereira"
-    },
-    {
-      "id": "F9c3F1N88Tw",
-      "title": "Minion Mission",
+      "title": "Kevin, Stuart and Bob (Minions)",
       "artist": "Heitor Pereira"
     },
     {
       "id": "L0roRsfo4Vw",
-      "title": "Vicious Funk",
+      "title": "Vicious Funk (Minions)",
       "artist": "Heitor Pereira"
     },
     {
-      "id": "9bO8ErxppZU",
-      "title": "Ponyo on the Cliff by the Sea",
-      "artist": "Joe Hisaishi"
+      "id": "qrrXNI-Lstw",
+      "title": "Star Wars Theme/Cantina Band",
+      "artist": "Meco"
     },
     {
-      "id": "D0uM545opqQ",
-      "title": "BATTLE WITHOUT HONOR OR HUMANITY (Battle Samba)",
-      "artist": "布袋寅泰"
+      "id": "wI9hIgEcu-8",
+      "title": "Star Wars Theme/Cantina Band",
+      "artist": "Meco"
     },
     {
-      "id": "6Ro5YwUTo4I",
-      "title": "Theme from Hatari",
+      "id": "EOU_FOh0H-s",
+      "title": "Star Wars Theme/Cantina Band",
+      "artist": "Meco"
+    },
+    {
+      "id": "P6tv7WRT6qs",
+      "title": "The Cantina Band",
+      "artist": "John Williams"
+    },
+    {
+      "id": "-OlR8S2vAUY",
+      "title": "Main Title",
+      "artist": "John Williams"
+    },
+    {
+      "id": "e9lapdvLSGw",
+      "title": "Main Title",
+      "artist": "John Williams"
+    },
+    {
+      "id": "Rtoq5zjapKM",
+      "title": "Main Title",
+      "artist": "John Williams"
+    },
+    {
+      "id": "-cuK4dFGCEo",
+      "title": "The Incredits",
+      "artist": "Michael Giacchino"
+    },
+    {
+      "id": "Uaz2MPzBQps",
+      "title": "The Glory Days",
+      "artist": "Michael Giacchino"
+    },
+    {
+      "id": "enmpYxgdxNc",
+      "title": "The Glory Days",
+      "artist": "Michael Giacchino"
+    },
+    {
+      "id": "MlnEOhhDvHE",
+      "title": "Life's Incredible Again",
+      "artist": "Michael Giacchino"
+    },
+    {
+      "id": "BnzYJTjT6tI",
+      "title": "Misirlou",
+      "artist": "Dick Dale"
+    },
+    {
+      "id": "xwR98IoWpuA",
+      "title": "James Bond Theme",
+      "artist": "John Barry Orchestra"
+    },
+    {
+      "id": "4UFRwBbaVsg",
+      "title": "James Bond Theme",
+      "artist": "John Barry"
+    },
+    {
+      "id": "DzbfU7Kh5BI",
+      "title": "James Bond Theme",
+      "artist": "John Barry"
+    },
+    {
+      "id": "Z23AWn3McBI",
+      "title": "Collard Greens and Cornbread Strut",
+      "artist": "Jon Batiste"
+    },
+    {
+      "id": "dsJYHe5DBfs",
+      "title": "Collard Greens and Cornbread Strut",
+      "artist": "Jon Batiste"
+    },
+    {
+      "id": "6oS8ZNkDnRI",
+      "title": "Born to Play",
+      "artist": "Jon Batiste"
+    },
+    {
+      "id": "-yoplXzrt5E",
+      "title": "Born to Play",
+      "artist": "Jon Batiste"
+    },
+    {
+      "id": "b0utfyNCesY",
+      "title": "The Time Of Your Life",
+      "artist": "Randy Newman"
+    },
+    {
+      "id": "e1cNyOrlDSs",
+      "title": "Monsieur Pom-Poo",
+      "artist": "Heitor Pereira"
+    },
+    {
+      "id": "pVnhU_N2Bfw",
+      "title": "STRIX",
+      "artist": "(K)NoW_NAME"
+    },
+    {
+      "id": "CbrH_waUEs8",
+      "title": "STRIX",
+      "artist": "(K)NoW_NAME"
+    },
+    {
+      "id": "zF1qBwbgEcw",
+      "title": "The Lady Patriots Society",
+      "artist": "(K)NoW_NAME"
+    },
+    {
+      "id": "Aoi6qeTiET0",
+      "title": "The Lady Patriots Society",
+      "artist": "(K)NoW_NAME"
+    },
+    {
+      "id": "Ny5cDgK0o_0",
+      "title": "Paperman",
+      "artist": "Christophe Beck"
+    },
+    {
+      "id": "wDoDYEFIMas",
+      "title": "The Pink Panther Theme",
       "artist": "Henry Mancini"
     },
     {
-      "id": "2E_qlyy5N-I",
-      "title": "Time Flows Ever Onward",
-      "artist": "Evan Call"
+      "id": "QbaVb0kYiys",
+      "title": "Ratatouille Main Theme",
+      "artist": "Michael Giacchino"
     },
     {
-      "id": "fTxEcYdWnio",
-      "title": "Windsor Gardens",
-      "artist": "Dario Marianelli"
+      "id": "eu_xeanv3Ek",
+      "title": "My Neighbor Totoro",
+      "artist": "Joe Hisaishi"
+    },
+    {
+      "id": "1V5l_LbmWlQ",
+      "title": "Herman's Habit",
+      "artist": "Justin Hurwitz"
+    },
+    {
+      "id": "l0GN40EL1VU",
+      "title": "Summer",
+      "artist": "Joe Hisaishi"
+    },
+    {
+      "id": "7W91I53ItQs",
+      "title": "Snow Dance",
+      "artist": "DEPAPEPE"
+    },
+    {
+      "id": "O9JWWHTNmgM",
+      "title": "START",
+      "artist": "DEPAPEPE"
+    },
+    {
+      "id": "q8NISkRsruU",
+      "title": "FLOWER",
+      "artist": "押尾コータロー"
+    },
+    {
+      "id": "Q1FXP-MoTDs",
+      "title": "days",
+      "artist": "jizue"
+    },
+    {
+      "id": "Puh-0-Kricg",
+      "title": "Town Theme [FINAL FANTASY V]",
+      "artist": "Nobuo Uematsu (SQUARE ENIX MUSIC)"
     }
   ]
 }
