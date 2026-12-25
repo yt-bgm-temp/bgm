@@ -92,14 +92,12 @@
 
 <script>
 // ===== 設定 =====
-const START_HOUR = 8;   // 再生開始（時・端末の時刻）
-const START_MINUTE = 25; // 再生開始（分）
-const START_TEXT = START_HOUR + ':' + String(START_MINUTE).padStart(2, '0');
-const END_HOUR   = 21;  // 再生終了（時）
-const END_MINUTE = 30;  // 再生終了（分）→ 21:30
+// 再生する時間帯（端末の時刻）。実際の値は schedule.json から読み、開いたままのページにも反映する
+let startMin = 8 * 60 + 50, endMin = 21 * 60 + 30;
+const hm = (m) => Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0');
 const LIST_URL   = 'today.json';
 const REPO       = 'yt-bgm-temp/bgm';   // 投票の保存先
-const VERSION    = '2026-12-26-4';      // ページを直したら必ず変える（開いたままの古いページを見つけるため）
+const VERSION    = '2026-12-26-5';      // ページを直したら必ず変える（開いたままの古いページを見つけるため）
 const VOTES_PATH = 'votes.json';
 const TRIMS_URL  = 'trims.json';        // 曲ごとの再生範囲（秒）
 const TOKEN_KEY  = 'bgm_github_token';
@@ -125,7 +123,7 @@ const AUTO = AUTO_MODE === '1' || AUTO_MODE === 'test';  // test は時間外で
 function inHours(d = new Date()) {
   const h = d.getHours();
   const m = h * 60 + d.getMinutes();
-  return m >= START_HOUR * 60 + START_MINUTE && m < END_HOUR * 60 + END_MINUTE;
+  return m >= startMin && m < endMin;
 }
 function setStatus(msg) { $('status').textContent = msg || ''; }
 function label(t) { return t ? (t.title || t.id) + (t.artist ? ' / ' + t.artist : '') : '—'; }
@@ -149,7 +147,7 @@ async function checkVersion() {
 
 // ===== リストの読み込み =====
 async function loadList() {
-  await loadTrims();
+  await Promise.all([loadTrims(), loadSchedule()]);
   try {
     const res = await fetch(LIST_URL + '?t=' + Date.now(), { cache: 'no-store' });
     if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -360,11 +358,24 @@ async function loadTrims() {
     if (res.ok) trims = (await res.json()).tracks || {};
   } catch (e) { /* 読めなくても全編を再生する */ }
 }
+async function loadSchedule() {
+  try {
+    const res = await fetch('schedule.json?t=' + Date.now(), { cache: 'no-store' });
+    if (!res.ok) return;
+    const s = await res.json();
+    const p = (t) => { const m = /^(\d{1,2}):(\d{2})$/.exec(t || ''); return m ? +m[1] * 60 + +m[2] : null; };
+    const a = p(s.start), b = p(s.end);
+    if (a === null || b === null || a >= b || (a === startMin && b === endMin)) return;
+    startMin = a; endMin = b;
+    if ($('status').textContent.includes('自動で始まります')) setStatus(hm(startMin) + 'になったら自動で始まります。このまま開いておいてください。');
+    updateButton();
+  } catch (e) { /* 読めないときは今の時刻のまま */ }
+}
 // 開いたままのページにも、あとから足した再生範囲を1分以内に反映する
 setInterval(async () => {
   if (document.visibilityState !== 'visible' && !isPlaying) return;
   const before = JSON.stringify(trims);
-  await loadTrims();
+  await Promise.all([loadTrims(), loadSchedule()]);
   if (JSON.stringify(trims) !== before) renderList();
 }, 45000);
 
@@ -608,7 +619,7 @@ $('settingsBtn').addEventListener('click', openSettings);
 function stopForTime() {
   if (player && playerReady) player.stopVideo();
   isPlaying = false;
-  setStatus('本日の再生時間（' + START_TEXT + '〜' + END_HOUR + ':' + String(END_MINUTE).padStart(2, '0') + '）は終了しました。');
+  setStatus('本日の再生時間（' + hm(startMin) + '〜' + hm(endMin) + '）は終了しました。');
   releaseWakeLock();
   renderList(); updateButton();
 }
@@ -649,11 +660,11 @@ const listReady = loadList().then(async () => { updateButton(); await loadVotes(
 const versionReady = checkVersion();
 if (AUTO) autoStart();
 async function autoStart() {
-  userStarted = true;  // 9時より前に開いたときは、9時になったら始める
+  userStarted = true;  // 開始時刻より前に開いたときは、その時刻になったら始める
   await Promise.race([Promise.all([listReady, versionReady]), new Promise(r => setTimeout(r, 8000))]);
   for (let i = 0; i < 60 && !(playerReady && tracks.length); i++) await new Promise(r => setTimeout(r, 500));
   if (!inHours()) {
-    if (AUTO_MODE !== 'test') { if (!isPlaying) setStatus(START_TEXT + 'になったら自動で始まります。このまま開いておいてください。'); return; }
+    if (AUTO_MODE !== 'test') { if (!isPlaying) setStatus(hm(startMin) + 'になったら自動で始まります。このまま開いておいてください。'); return; }
     override = true;
   }
   if (isPlaying || startPending || !playerReady || !tracks.length) return;
