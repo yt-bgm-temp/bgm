@@ -94,7 +94,7 @@ const END_HOUR   = 21;  // 再生終了（時）
 const END_MINUTE = 30;  // 再生終了（分）→ 21:30
 const LIST_URL   = 'today.json';
 const REPO       = 'yt-bgm-temp/bgm';   // 投票の保存先
-const VERSION    = '2026-12-25-3';      // ページを直したら必ず変える（開いたままの古いページを見つけるため）
+const VERSION    = '2026-12-25-4';      // ページを直したら必ず変える（開いたままの古いページを見つけるため）
 const VOTES_PATH = 'votes.json';
 const TRIMS_URL  = 'trims.json';        // 曲ごとの再生範囲（秒）
 const TOKEN_KEY  = 'bgm_github_token';
@@ -343,6 +343,13 @@ async function loadTrims() {
     if (res.ok) trims = (await res.json()).tracks || {};
   } catch (e) { /* 読めなくても全編を再生する */ }
 }
+// 開いたままのページにも、あとから足した再生範囲を1分以内に反映する
+setInterval(async () => {
+  if (document.visibilityState !== 'visible' && !isPlaying) return;
+  const before = JSON.stringify(trims);
+  await loadTrims();
+  if (JSON.stringify(trims) !== before) renderList();
+}, 45000);
 
 async function next() {
   if (nextPlayableIndex() === -1) { isPlaying = false; setStatus('流せる曲がありません。'); updateButton(); return; }
