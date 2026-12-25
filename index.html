@@ -97,7 +97,7 @@ const END_HOUR   = 21;  // 再生終了（時）
 const END_MINUTE = 30;  // 再生終了（分）→ 21:30
 const LIST_URL   = 'today.json';
 const REPO       = 'yt-bgm-temp/bgm';   // 投票の保存先
-const VERSION    = '2026-12-26-1';      // ページを直したら必ず変える（開いたままの古いページを見つけるため）
+const VERSION    = '2026-12-26-2';      // ページを直したら必ず変える（開いたままの古いページを見つけるため）
 const VOTES_PATH = 'votes.json';
 const TRIMS_URL  = 'trims.json';        // 曲ごとの再生範囲（秒）
 const TOKEN_KEY  = 'bgm_github_token';
@@ -447,7 +447,9 @@ async function ghGetVotes() {
 }
 
 async function ghPutVotes(data, sha, message) {
-  const body = { message, content: b64encodeUtf8(JSON.stringify(data, null, 2) + '\n') };
+  // 公開の履歴にメールアドレスを残さないよう、GitHubの非公開用アドレスで記録する
+  const who = { name: 'yt-bgm-temp', email: '368266574+yt-bgm-temp@users.noreply.github.com' };
+  const body = { message, content: b64encodeUtf8(JSON.stringify(data, null, 2) + '\n'), author: who, committer: who };
   if (sha) body.sha = sha;
   const res = await fetch('https://api.github.com/repos/' + REPO + '/contents/' + VOTES_PATH, {
     method: 'PUT',
