@@ -412,6 +412,13 @@
       "remove": 1,
       "last": "2026-12-26",
       "reason": "slow"
+    },
+    "l0GN40EL1VU": {
+      "title": "Summer",
+      "artist": "Joe Hisaishi",
+      "good": 1,
+      "remove": 0,
+      "last": "2026-12-26"
     }
   }
 }
