@@ -21,7 +21,7 @@ GOOD_MAX = 10    # 過去の曲のうち👍の曲は1日10曲まで（残りは
 GAP = 7          # 過去の曲は、前回から7日以上あける
 NEW_GAP_KEEP = 30  # history.json に残す日数
 NAMES = ["Lo-fi / Chill", "Jazz", "Instrumental", "Café Music & Acoustic", "Pop",
-         "Movie & Anime Instrumentals", "Bossa Nova & Soft Soul"]
+         "Movie & Anime", "Bossa Nova & Soft Soul"]
 NEAR = {0: [1], 1: [6, 0], 2: [5], 3: [4, 6], 4: [3], 5: [2], 6: [1, 3]}
 
 
