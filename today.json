@@ -3,19 +3,9 @@
   "theme": "Movie & Anime Instrumentals",
   "tracks": [
     {
-      "id": "SPPEcv2cEcc",
-      "title": "The Incredits (From \"The Incredibles\")",
-      "artist": "Michael Giacchino"
-    },
-    {
       "id": "ayMPmc0_2r8",
       "title": "Monsters, Inc. (From \"Monsters, Inc.\")",
       "artist": "Randy Newman"
-    },
-    {
-      "id": "YQgTMauiAAY",
-      "title": "Born to Play (From \"Soul\")",
-      "artist": "Jon Batiste"
     },
     {
       "id": "FZW4Bg0bUro",
@@ -46,11 +36,6 @@
       "id": "EbI2nl3Duf8",
       "title": "Baby Elephant Walk",
       "artist": "Henry Mancini & His Orchestra"
-    },
-    {
-      "id": "0VypJputL_4",
-      "title": "Learning The Ropes (Catch Me If You Can)",
-      "artist": "John Williams"
     },
     {
       "id": "4RzS8SUzVjc",
