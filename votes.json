@@ -427,6 +427,13 @@
       "remove": 1,
       "last": "2026-12-26",
       "reason": "slow"
+    },
+    "wDoDYEFIMas": {
+      "title": "The Pink Panther Theme",
+      "artist": "Henry Mancini",
+      "good": 0,
+      "remove": 1,
+      "last": "2026-12-26"
     }
   }
 }
