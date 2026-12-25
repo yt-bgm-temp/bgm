@@ -55,6 +55,10 @@
   .prow { display:flex; align-items:center; gap:8px; padding:6px 0; border-top:1px solid #262a33; }
   .prow span { flex:1; min-width:0; }
   .prow select { font-size:16px; max-width:48%; background:var(--card); color:var(--text); border:1px solid #333845; border-radius:8px; padding:6px; }
+  #dark { position:fixed; inset:0; z-index:9999; background:#000; display:none; align-items:center; justify-content:center; touch-action:none; }
+  #dark.on { display:flex; }
+  #dark span { color:#555; font-size:14px; transition:opacity 1s; }
+  #dark.quiet span { opacity:0; }
   .footer { display:flex; justify-content:space-between; margin-top:14px; }
   .footer .link { color:var(--muted); font-size:12px; margin:0; }
   a.applink, button.link { display:inline-block; margin-top:10px; color:var(--accent); font-size:14px; background:none; border:0; padding:0; }
@@ -90,6 +94,8 @@
 </div>
 </div>
 
+<div id="dark" role="button" aria-label="画面を表示する"><span>タップで表示</span></div>
+
 <script>
 // ===== 設定 =====
 // 再生する時間帯（端末の時刻）。実際の値は schedule.json から読み、開いたままのページにも反映する
@@ -97,7 +103,7 @@ let startMin = 8 * 60 + 50, endMin = 21 * 60 + 30;
 const hm = (m) => Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0');
 const LIST_URL   = 'today.json';
 const REPO       = 'yt-bgm-temp/bgm';   // 投票の保存先
-const VERSION    = '2026-12-26-5';      // ページを直したら必ず変える（開いたままの古いページを見つけるため）
+const VERSION    = '2026-12-26-6';      // ページを直したら必ず変える（開いたままの古いページを見つけるため）
 const VOTES_PATH = 'votes.json';
 const TRIMS_URL  = 'trims.json';        // 曲ごとの再生範囲（秒）
 const TOKEN_KEY  = 'bgm_github_token';
@@ -638,6 +644,27 @@ setInterval(async () => {
   }
   updateButton();
 }, 10000);
+
+// ===== 時間外は画面を真っ黒にする（置きっぱなしの端末用。?auto=1 で開いたときだけ） =====
+// 触ると元に戻る。再生中は黒くしない（プレイヤーを隠さないため）
+const DARK_AFTER = 60 * 1000; // 最後に触ってから黒くなるまで
+let lastTouch = Date.now(), quietTimer = null;
+function setDark(on) {
+  const d = $('dark');
+  if (d.classList.contains('on') === on) return;
+  d.classList.toggle('on', on);
+  d.classList.remove('quiet');
+  clearTimeout(quietTimer);
+  if (on) quietTimer = setTimeout(() => d.classList.add('quiet'), 5000);
+}
+function updateDark() {
+  setDark(AUTO && !isPlaying && !startPending && !inHours() && Date.now() - lastTouch >= DARK_AFTER);
+}
+['pointerdown', 'keydown', 'scroll'].forEach(ev => window.addEventListener(ev, () => { lastTouch = Date.now(); }, { capture: true, passive: true }));
+window.addEventListener('keydown', () => setDark(false));
+// 最初のタップは画面を戻すだけ（下のボタンは押されない）
+$('dark').addEventListener('click', (e) => { e.stopPropagation(); lastTouch = Date.now(); setDark(false); });
+setInterval(updateDark, 1000);
 
 // ===== 画面を消さない（対応ブラウザのみ） =====
 async function requestWakeLock() {
