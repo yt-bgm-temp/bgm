@@ -288,8 +288,16 @@ function onStateChange(e) {
   }
 }
 
-function onError() {
-  if (tracks[index]) tracks[index].failed = true;
+// 再生できない動画（2: IDが不正、100: 削除・非公開、101/150: 埋め込み不可・地域制限など）は、
+// 🚫「再生できない・アクセス制限」として自動で記録する（トークンがあり、まだ投票していない曲だけ）
+const BLOCKED_CODES = [2, 100, 101, 150];
+function onError(e) {
+  const t = tracks[index];
+  if (t) t.failed = true;
+  if (t && e && BLOCKED_CODES.includes(e.data) && token() && !voteOf(t.id) && !votePending.has(t.id)) {
+    votePending.add(t.id);
+    voteQueue = voteQueue.then(() => saveVote(t, 'remove', 'blocked'));
+  }
   errorStreak++;
   if (errorStreak >= tracks.length) {
     isPlaying = false;
@@ -563,6 +571,7 @@ async function saveVote(t, state, reason) {
       if (saved) votes = data;
     }
     if (!saved) throw new Error('保存が混み合っています。少し待ってもう一度押してください');
+    if (reason === 'blocked') setStatus(name + 'は再生できなかったため、外して記録しました。');
     if (reason) setStatus(name + 'の理由を記録しました。');
     else if (state === 'remove') setStatus(name + 'を外しました。今後の選曲にも反映されます。');
     else if (state === 'good') setStatus(name + 'に👍を付けました。');
