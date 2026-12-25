@@ -92,12 +92,14 @@
 
 <script>
 // ===== 設定 =====
-const START_HOUR = 9;   // 再生開始（端末の時刻）
+const START_HOUR = 8;   // 再生開始（時・端末の時刻）
+const START_MINUTE = 25; // 再生開始（分）
+const START_TEXT = START_HOUR + ':' + String(START_MINUTE).padStart(2, '0');
 const END_HOUR   = 21;  // 再生終了（時）
 const END_MINUTE = 30;  // 再生終了（分）→ 21:30
 const LIST_URL   = 'today.json';
 const REPO       = 'yt-bgm-temp/bgm';   // 投票の保存先
-const VERSION    = '2026-12-26-3';      // ページを直したら必ず変える（開いたままの古いページを見つけるため）
+const VERSION    = '2026-12-26-4';      // ページを直したら必ず変える（開いたままの古いページを見つけるため）
 const VOTES_PATH = 'votes.json';
 const TRIMS_URL  = 'trims.json';        // 曲ごとの再生範囲（秒）
 const TOKEN_KEY  = 'bgm_github_token';
@@ -123,7 +125,7 @@ const AUTO = AUTO_MODE === '1' || AUTO_MODE === 'test';  // test は時間外で
 function inHours(d = new Date()) {
   const h = d.getHours();
   const m = h * 60 + d.getMinutes();
-  return h >= START_HOUR && m < END_HOUR * 60 + END_MINUTE;
+  return m >= START_HOUR * 60 + START_MINUTE && m < END_HOUR * 60 + END_MINUTE;
 }
 function setStatus(msg) { $('status').textContent = msg || ''; }
 function label(t) { return t ? (t.title || t.id) + (t.artist ? ' / ' + t.artist : '') : '—'; }
@@ -606,22 +608,25 @@ $('settingsBtn').addEventListener('click', openSettings);
 function stopForTime() {
   if (player && playerReady) player.stopVideo();
   isPlaying = false;
-  setStatus('本日の再生時間（' + START_HOUR + ':00〜' + END_HOUR + ':' + String(END_MINUTE).padStart(2, '0') + '）は終了しました。');
+  setStatus('本日の再生時間（' + START_TEXT + '〜' + END_HOUR + ':' + String(END_MINUTE).padStart(2, '0') + '）は終了しました。');
   releaseWakeLock();
   renderList(); updateButton();
 }
 
+let lastInHours = inHours(); // 開始時刻をまたいだ瞬間を見つけるため
 setInterval(async () => {
   if (isPlaying && !inHours() && !override) stopForTime();
-  if (inHours()) {
+  const wasInHours = lastInHours;
+  lastInHours = inHours();
+  if (lastInHours) {
     override = false;
     // ページを開いたまま翌朝になった場合、再生を試みる
-    if (userStarted && !isPlaying && playerReady && new Date().getHours() === START_HOUR && new Date().getMinutes() === 0) {
+    if (userStarted && !isPlaying && playerReady && !wasInHours) {
       await loadList(); playCurrent();
     }
   }
   updateButton();
-}, 30000);
+}, 10000);
 
 // ===== 画面を消さない（対応ブラウザのみ） =====
 async function requestWakeLock() {
@@ -648,7 +653,7 @@ async function autoStart() {
   await Promise.race([Promise.all([listReady, versionReady]), new Promise(r => setTimeout(r, 8000))]);
   for (let i = 0; i < 60 && !(playerReady && tracks.length); i++) await new Promise(r => setTimeout(r, 500));
   if (!inHours()) {
-    if (AUTO_MODE !== 'test') { if (!isPlaying) setStatus(START_HOUR + ':00になったら自動で始まります。このまま開いておいてください。'); return; }
+    if (AUTO_MODE !== 'test') { if (!isPlaying) setStatus(START_TEXT + 'になったら自動で始まります。このまま開いておいてください。'); return; }
     override = true;
   }
   if (isPlaying || startPending || !playerReady || !tracks.length) return;
