@@ -97,7 +97,7 @@ const END_HOUR   = 21;  // 再生終了（時）
 const END_MINUTE = 30;  // 再生終了（分）→ 21:30
 const LIST_URL   = 'today.json';
 const REPO       = 'yt-bgm-temp/bgm';   // 投票の保存先
-const VERSION    = '2026-12-26-2';      // ページを直したら必ず変える（開いたままの古いページを見つけるため）
+const VERSION    = '2026-12-26-3';      // ページを直したら必ず変える（開いたままの古いページを見つけるため）
 const VOTES_PATH = 'votes.json';
 const TRIMS_URL  = 'trims.json';        // 曲ごとの再生範囲（秒）
 const TOKEN_KEY  = 'bgm_github_token';
@@ -117,7 +117,8 @@ const $ = (id) => document.getElementById(id);
 const ID_RE = /^[A-Za-z0-9_-]{11}$/;
 
 // ホーム画面のアプリ（Android）から開いたときは、時間内なら押さなくても再生を始める
-const AUTO = new URLSearchParams(location.search).get('auto') === '1';
+const AUTO_MODE = new URLSearchParams(location.search).get('auto');
+const AUTO = AUTO_MODE === '1' || AUTO_MODE === 'test';  // test は時間外でもすぐ始める（自動再生の確認用）
 
 function inHours(d = new Date()) {
   const h = d.getHours();
@@ -140,7 +141,7 @@ async function checkVersion() {
     const m = res.ok && (await res.text()).match(/const VERSION\s*=\s*'([\w-]+)'/);
     if (!m || m[1] === VERSION || isPlaying || startPending) return;
     if (new URLSearchParams(location.search).get('v') === m[1]) return; // 1回だけ試す
-    location.replace(location.pathname + '?v=' + m[1] + (AUTO ? '&auto=1' : ''));
+    location.replace(location.pathname + '?v=' + m[1] + (AUTO ? '&auto=' + AUTO_MODE : ''));
   } catch (e) { /* 通信できないときは今のまま */ }
 }
 
@@ -277,7 +278,7 @@ function onStateChange(e) {
   if (e.data === YT.PlayerState.PLAYING) {
     isPlaying = true; errorStreak = 0;
     clearTimeout(startCheckTimer);
-    if ($('status').textContent.startsWith('再生が始まらない')) setStatus('');
+    if ($('status').textContent.startsWith('再生が始まらない') || $('status').textContent.includes('自動で始まります')) setStatus('');
     requestWakeLock();
     renderList(); updateButton();
   } else if (e.data === YT.PlayerState.ENDED) {
@@ -646,7 +647,11 @@ async function autoStart() {
   userStarted = true;  // 9時より前に開いたときは、9時になったら始める
   await Promise.race([Promise.all([listReady, versionReady]), new Promise(r => setTimeout(r, 8000))]);
   for (let i = 0; i < 60 && !(playerReady && tracks.length); i++) await new Promise(r => setTimeout(r, 500));
-  if (!inHours() || isPlaying || startPending || !playerReady || !tracks.length) return;
+  if (!inHours()) {
+    if (AUTO_MODE !== 'test') { if (!isPlaying) setStatus(START_HOUR + ':00になったら自動で始まります。このまま開いておいてください。'); return; }
+    override = true;
+  }
+  if (isPlaying || startPending || !playerReady || !tracks.length) return;
   if (tracks[index] && tracks[index].removed) { const k = takeNext(); if (k !== -1) index = k; }
   playCurrent();
   armStartCheck();
