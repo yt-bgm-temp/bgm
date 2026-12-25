@@ -19,7 +19,7 @@ PATH = "today.json"
 
 def fetch(ids, key):
     q = urllib.parse.urlencode({
-        "part": "status,contentDetails,statistics",
+        "part": "snippet,status,contentDetails,statistics",
         "id": ",".join(ids),
         "key": key,
     })
@@ -61,7 +61,10 @@ def main():
     for t in tracks:
         r = reason(info.get(t["id"]))
         views = info.get(t["id"], {}).get("statistics", {}).get("viewCount", "?")
-        print(f"{t['id']}  {t['title']} / {t['artist']}  再生数={views}  -> {r or 'OK'}")
+        item = info.get(t["id"], {})
+        channel = item.get("snippet", {}).get("channelTitle", "?")
+        length = item.get("contentDetails", {}).get("duration", "?")
+        print(f"{t['id']}  {t['title']} / {t['artist']}  再生数={views}  チャンネル={channel}  長さ={length}  -> {r or 'OK'}")
         (removed if r else keep).append((t, r))
 
     if not removed:
