@@ -123,11 +123,6 @@
       "artist": "Stan Getz & João Gilberto"
     },
     {
-      "id": "npKGdsiQz9Q",
-      "title": "Desafinado",
-      "artist": "Stan Getz & Charlie Byrd"
-    },
-    {
       "id": "pLZfhHW98Os",
       "title": "Let's Face The Music And Dance",
       "artist": "Diana Krall"
@@ -201,6 +196,16 @@
       "id": "e_pdE__o5D8",
       "title": "アンビバレント",
       "artist": "Uru"
+    },
+    {
+      "id": "HUBuSzlDwzI",
+      "title": "Speak Low",
+      "artist": "Bill Evans Trio"
+    },
+    {
+      "id": "ylGjvwXV3HA",
+      "title": "Chitlins Con Carne",
+      "artist": "Kenny Burrell"
     }
   ]
 }
