@@ -1,4 +1,4 @@
-"""today.json の各曲を YouTube Data API で確認し、日本で再生できない曲を外す。
+"""today.json（と翌日の候補 next.json）の各曲を YouTube Data API で確認し、日本で再生できない曲を外す。
 
 外す条件:
   - 動画が見つからない（削除・非公開）
@@ -7,6 +7,7 @@
   - 日本（JP）が地域制限で再生できない
 API キーは環境変数 YT_API_KEY から読む。無ければ何もしない。
 """
+import datetime
 import json
 import os
 import sys
@@ -14,7 +15,7 @@ import urllib.parse
 import urllib.request
 
 REGION = "JP"
-PATH = "today.json"
+PATHS = ["today.json", "next.json"]  # next.json は、翌日の候補（先に聴いて確かめる用）
 
 
 def fetch(ids, key):
@@ -50,7 +51,24 @@ def main():
     if not key:
         print("YT_API_KEY が未設定のため、確認をスキップします。")
         return 0
-    data = json.load(open(PATH, encoding="utf-8"))
+    today = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9))).date().isoformat()
+    notes = []
+    for path in PATHS:
+        if not os.path.exists(path):
+            continue
+        data = json.load(open(path, encoding="utf-8"))
+        if path != "today.json" and data.get("date", "") <= today:
+            continue  # 使い終わった候補は調べない
+        print(f"== {path}")
+        s = clean(path, data, key)
+        if s:
+            notes.append(s)
+    with open(os.environ.get("GITHUB_OUTPUT", os.devnull), "a", encoding="utf-8") as out:
+        out.write(f"summary={'; '.join(notes)}\n")
+    return 0
+
+
+def clean(PATH, data, key):
     tracks = data.get("tracks", [])
     ids = [t["id"] for t in tracks]
     info = {}
@@ -69,20 +87,18 @@ def main():
 
     if not removed:
         print("すべて再生可能でした。")
-        return 0
+        return ""
     if not keep:
         print("全曲が再生不可と判定されたため、念のため変更しません。")
-        return 0
+        return ""
 
     data["tracks"] = [t for t, _ in keep]
     with open(PATH, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=2)
         f.write("\n")
     summary = "; ".join(f"{t['title']} / {t['artist']}（{r}）" for t, r in removed)
-    with open(os.environ.get("GITHUB_OUTPUT", os.devnull), "a", encoding="utf-8") as out:
-        out.write(f"summary={summary}\n")
     print("外した曲: " + summary)
-    return 0
+    return summary
 
 
 if __name__ == "__main__":

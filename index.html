@@ -59,6 +59,9 @@
   #dark.on { display:flex; }
   #dark span { color:#555; font-size:14px; transition:opacity 1s; }
   #dark.quiet span { opacity:0; }
+  .review { display:flex; gap:8px; margin:-4px 0 8px; }
+  .review[hidden] { display:none; }
+  .review button { flex:1; padding:12px; font-size:15px; border:1px solid #333845; border-radius:10px; background:var(--card); color:var(--text); }
   .footer { display:flex; justify-content:space-between; margin-top:14px; }
   .footer .link { color:var(--muted); font-size:12px; margin:0; }
   a.applink, button.link { display:inline-block; margin-top:10px; color:var(--accent); font-size:14px; background:none; border:0; padding:0; }
@@ -73,7 +76,10 @@
 
   <div class="player"><div id="player"></div></div>
   <button id="playBtn" disabled>読み込み中…</button>
+  <div class="review" id="reviewBtns" hidden><button id="skip30">30秒進める</button><button id="skipNext">次の曲へ</button></div>
+  <div class="meta" id="reviewInfo"></div>
   <div id="status"></div>
+  <a class="applink" id="modeLink" href="?list=next" hidden></a>
 
   <div class="card">
     <div class="label">再生中</div>
@@ -83,7 +89,7 @@
   </div>
 
   <div class="card">
-    <div class="label"><span>今日のリスト（曲名をタップで再生）</span><span>👍良かった / 🚫外して</span></div>
+    <div class="label"><span id="listLabel">今日のリスト（曲名をタップで再生）</span><span>👍良かった / 🚫外して</span></div>
     <ol id="list"></ol>
     <a class="applink" id="appLink" href="#">YouTubeアプリで連続再生する（非公式URL）</a>
   </div>
@@ -101,9 +107,10 @@
 // 再生する時間帯（端末の時刻）。実際の値は schedule.json から読み、開いたままのページにも反映する
 let startMin = 8 * 60 + 50, endMin = 21 * 60 + 30;
 const hm = (m) => Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0');
-const LIST_URL   = 'today.json';
+const REVIEW     = new URLSearchParams(location.search).get('list') === 'next';  // 翌日の候補を先に聴いて、👍/🚫を付ける画面
+const LIST_URL   = REVIEW ? 'next.json' : 'today.json';
 const REPO       = 'yt-bgm-temp/bgm';   // 投票の保存先
-const VERSION    = '2026-12-26-7';      // ページを直したら必ず変える（開いたままの古いページを見つけるため）
+const VERSION    = '2026-12-26-8';      // ページを直したら必ず変える（開いたままの古いページを見つけるため）
 const VOTES_PATH = 'votes.json';
 const TRIMS_URL  = 'trims.json';        // 曲ごとの再生範囲（秒）
 const TOKEN_KEY  = 'bgm_github_token';
@@ -127,6 +134,7 @@ const AUTO_MODE = new URLSearchParams(location.search).get('auto');
 const AUTO = AUTO_MODE === '1' || AUTO_MODE === 'test';  // test は時間外でもすぐ始める（自動再生の確認用）
 
 function inHours(d = new Date()) {
+  if (REVIEW) return true;  // 候補の確認は、いつでもできる
   const h = d.getHours();
   const m = h * 60 + d.getMinutes();
   return m >= startMin && m < endMin;
@@ -147,7 +155,7 @@ async function checkVersion() {
     const m = res.ok && (await res.text()).match(/const VERSION\s*=\s*'([\w-]+)'/);
     if (!m || m[1] === VERSION || isPlaying || startPending) return;
     if (new URLSearchParams(location.search).get('v') === m[1]) return; // 1回だけ試す
-    location.replace(location.pathname + '?v=' + m[1] + (AUTO ? '&auto=' + AUTO_MODE : ''));
+    location.replace(location.pathname + '?v=' + m[1] + (REVIEW ? '&list=next' : '') + (AUTO ? '&auto=' + AUTO_MODE : ''));
   } catch (e) { /* 通信できないときは今のまま */ }
 }
 
@@ -158,6 +166,7 @@ async function loadList() {
     const res = await fetch(LIST_URL + '?t=' + Date.now(), { cache: 'no-store' });
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const data = await res.json();
+    if (REVIEW && !(data.date > todayStr())) { tracks = []; renderList(); throw new Error('いま確認する候補はありません'); }
     const valid = (Array.isArray(data.tracks) ? data.tracks : [])
       .filter(t => t && typeof t.id === 'string' && ID_RE.test(t.id));
     if (valid.length === 0) throw new Error('有効な曲がありません');
@@ -166,14 +175,15 @@ async function loadList() {
     listDate = data.date || '';
     markRemoved();
     if (changed) { queue = []; index = -1; index = Math.max(0, takeNext()); }
-    $('theme').textContent = data.theme ? '今日のBGM：' + data.theme : '今日のBGM';
+    $('theme').textContent = (REVIEW ? '明日の候補' : '今日のBGM') + (data.theme ? '：' + data.theme : '');
     $('date').textContent = listDate;
     const today = new Date().toLocaleDateString('sv-SE'); // YYYY-MM-DD
     if (listDate && listDate < today) setStatus('※今日のリストがまだ届いていないため、' + listDate + ' のリストを流しています');
     renderList();
+    if (!REVIEW) showNextLink();
     return true;
   } catch (e) {
-    if (tracks.length === 0) setStatus('リストを読み込めませんでした（' + e.message + '）');
+    if (tracks.length === 0) setStatus(REVIEW ? 'いま確認する候補はありません。' : 'リストを読み込めませんでした（' + e.message + '）');
     return false;
   }
 }
@@ -181,8 +191,20 @@ async function loadList() {
 // 開いたままのタブで日付が変わっていたら、リストを読み直す（通信が遅いときは5秒で諦める）
 function todayStr() { return new Date().toLocaleDateString('sv-SE'); }
 async function refreshIfStale() {
+  if (REVIEW) return;
   if (isPlaying || listDate === todayStr()) return;
   await Promise.race([loadList(), new Promise(r => setTimeout(r, 5000))]);
+}
+
+// 翌日の候補があるときだけ、確認の画面への入り口を出す（投票できる端末だけ）
+async function showNextLink() {
+  try {
+    const res = token() && await fetch('next.json?t=' + Date.now(), { cache: 'no-store' });
+    const d = res && res.ok ? await res.json() : null;
+    const on = !!(d && d.date > todayStr() && d.tracks && d.tracks.length);
+    $('modeLink').hidden = !on;
+    if (on) $('modeLink').textContent = '明日の候補を先に聴く（' + d.tracks.length + '曲）';
+  } catch (e) { /* 入り口が出ないだけ */ }
 }
 
 // 1曲につき 👍 か 🚫 のどちらか1つだけ。votes.json の記録をそのまま今の状態とする
@@ -237,6 +259,11 @@ function renderList() {
   });
   const cut = isPlaying && tracks[index] && trims[tracks[index].id] && trims[tracks[index].id].end;
   $('now').textContent = isPlaying ? label(tracks[index]) + (cut ? '（' + Math.floor(cut / 60) + ':' + String(cut % 60).padStart(2, '0') + 'まで）' : '') : '—';
+  if (REVIEW && tracks.length) {
+    const left = tracks.filter(t => !t.removed).length;
+    $('reviewInfo').textContent = '🚫の曲は、朝4時に外れます。付けない曲は候補に残ります。いま残り' + left + '曲' +
+      (left > 40 ? '（あと' + (left - 40) + '曲外しても40曲そろいます）' : left < 40 ? '（足りない' + (40 - left) + '曲は、4時に新しく選びます）' : '');
+  }
   const n = nextPlayableIndex();
   $('next').textContent = n === -1 ? '—' : label(tracks[n]);
   $('appLink').href = 'https://www.youtube.com/watch_videos?video_ids=' + tracks.filter(t => !t.removed).map(t => t.id).join(',');
@@ -275,7 +302,7 @@ function playIndex(i) {
   if (!inHours()) override = true;
   tracks[i].failed = false;
   index = i;
-  queue = queue.filter(x => x !== i);
+  queue = REVIEW ? orderAfter(i) : queue.filter(x => x !== i);
   playCurrent();
   armStartCheck();
 }
@@ -316,7 +343,11 @@ function onError(e) {
 }
 
 // ===== 再生順（1周ごとにシャッフル） =====
+function orderAfter(i) {  // 候補の確認では、上から順に流す
+  return tracks.map((t, k) => (i + 1 + k) % tracks.length).filter(k => k !== i && !tracks[k].removed);
+}
 function shuffledOrder(avoid) {
+  if (REVIEW) return orderAfter(avoid);
   const a = tracks.map((t, i) => i).filter(i => !tracks[i].removed && i !== avoid);
   for (let i = a.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
@@ -406,7 +437,7 @@ function updateButton() {
   b.disabled = false;
   if (isPlaying) b.textContent = '⏸ 一時停止';
   else if (!inHours()) b.textContent = '▶ 時間外ですが再生する';
-  else b.textContent = '▶ 今日のBGMを再生';
+  else b.textContent = REVIEW ? '▶ 候補を上から聴く' : '▶ 今日のBGMを再生';
 }
 
 function armStartCheck() {
@@ -711,6 +742,19 @@ document.addEventListener('visibilitychange', () => {
   if (isPlaying) requestWakeLock();
   else { refreshIfStale(); checkVersion(); }  // 画面がついた時点で、今日のリストと最新のページにしておく
 });
+
+// ===== 翌日の候補を確認する画面 =====
+if (REVIEW) {
+  $('theme').textContent = '明日の候補';
+  $('listLabel').textContent = '明日の候補（曲名をタップで再生）';
+  $('reviewBtns').hidden = false;
+  $('modeLink').hidden = false;
+  $('modeLink').href = location.pathname;
+  $('modeLink').textContent = '今日のBGMに戻る';
+  $('appLink').hidden = true;
+  $('skip30').addEventListener('click', () => { if (isPlaying) player.seekTo(player.getCurrentTime() + 30, true); });
+  $('skipNext').addEventListener('click', () => { if (playerReady && tracks.length) { userStarted = true; next(); } });
+}
 
 // ===== 起動 =====
 const listReady = loadList().then(async () => { updateButton(); await loadVotes(); });

@@ -5,7 +5,11 @@
   check            today.json を検査する（問題があれば終了コード 1）
   season 種類 [ID …]  今日の新しい曲のうち、季節・イベント向けの曲に印を付ける（1曲もなければ season none）
                    印の付いた曲は、その時期だけ使える。種類は SEASONS を参照。any は「いつでも使える」
+  prepare          next.json（前の日にユーザーが先に聴いて👍/🚫を付けた候補）から today.json を作る
+  check-next       next.json を today.json と同じ決まりで検査する
   update           today.json の内容を library.json と history.json に記録する（同じ日は上書き）
+
+next.json: today.json と同じ形。date は使う日（翌日）。新しい曲を多めにして40曲より多く入れる。古い日付のものは無視される。
 
 library.json: {"tracks": {"動画ID": {"title", "artist", "day": 最初に選ばれた曜日(月=0), "dates": [使った日]}}}
 """
@@ -18,6 +22,7 @@ import sys
 
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 GOOD_MAX = 10    # 過去の曲のうち👍の曲は1日10曲まで（残りは👍のない曲に回す）
+TARGET = 40      # 1日の曲数の目標
 GAP = 7          # 過去の曲は、前回から7日以上あける
 NEW_GAP_KEEP = 30  # history.json に残す日数
 NAMES = ["Lo-fi / Chill", "Jazz", "Instrumental", "Café Music & Acoustic", "Pop",
@@ -114,7 +119,50 @@ def ban_guide():
         print(f"- {text}\n    {len(rows)}曲：" + "、".join(rows))
 
 
+def reviewed_draft(date):
+    """その日のために用意された候補（next.json）。無ければ None"""
+    n = load("next.json", None)
+    return n if n and n.get("date") == date and n.get("tracks") else None
+
+
+def draft_guide(date):
+    if reviewed_draft(date):
+        print(f"## ★ {date} の候補は、前の日にユーザーが先に聴いて👍/🚫を付けてある（next.json）")
+        print("- 新しい曲を探す前に `python3 tools/library.py prepare` を実行する。🚫の曲を除いた40曲までの today.json ができる。")
+        print("- できた today.json をそのまま使い、曲を入れ替えない。40曲に足りない分だけ、いつもの決まりで足す。40曲あれば、新しい曲は探さない。")
+        print("- そのあとの check、update、commit、push、動画チェックは、いつもどおり行う。\n")
+
+
+def prepare():
+    date = dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).date().isoformat()
+    n = reviewed_draft(date)
+    if not n:
+        sys.exit(f"{date} の候補（next.json）はない。いつもどおり選ぶ")
+    lib = load("library.json", {"tracks": {}})
+    ng, good = votes()
+    new, past, liked = [], [], 0
+    for x in sorted(n["tracks"], key=lambda x: x["id"] not in good):   # 👍を先に
+        last = last_before(lib["tracks"][x["id"]], date) if x["id"] in lib["tracks"] else None
+        if (x["id"] in ng or not_allowed(x["id"], x["artist"]) or (last and days(last, date) < GAP)
+                or not in_season(season_of(lib, x["id"], x["title"]), date)):
+            continue
+        if last is None:
+            new.append(x)
+        elif x["id"] not in good or liked < GOOD_MAX:
+            liked += x["id"] in good
+            past.append(x)
+    new = new[:max(20, TARGET - len(past))]
+    tracks = new + past[:TARGET - len(new)]
+    save("today.json", {"date": date, "theme": n["theme"], "tracks": tracks})
+    lib["season_reviewed"] = {"date": date, "ids": [x["id"] for x in tracks]}
+    save("library.json", lib)
+    print(f"確認済みの候補から today.json を作りました：全{len(tracks)}曲（新しい曲 {len(new)}、過去の曲 {len(tracks) - len(new)}）")
+    if len(tracks) < TARGET:
+        print(f"あと{TARGET - len(tracks)}曲を、いつもの決まりで足す")
+
+
 def candidates(date):
+    draft_guide(date)
     full = load("library.json", {"tracks": {}})
     lib, off = full["tracks"], 0
     ng, good = votes()
@@ -147,7 +195,10 @@ def season(kind, ids):
     if kind not in SEASONS and kind not in ("none", "any"):
         sys.exit("種類は次のどれか: none any " + " ".join(SEASONS))
     t, lib = load("today.json", None), load("library.json", {"tracks": {}})
-    known = set(lib["tracks"]) | {x["id"] for x in t["tracks"]}
+    nx = load("next.json", None)
+    if nx and nx["date"] <= t["date"]:
+        nx = None
+    known = set(lib["tracks"]) | {x["id"] for x in t["tracks"] + (nx["tracks"] if nx else [])}
     bad = [i for i in ids if i not in known]
     if bad:
         sys.exit("today.json にも台帳にもない動画ID: " + " ".join(bad))
@@ -155,21 +206,23 @@ def season(kind, ids):
         for i in ids:
             lib.setdefault("seasons", {})[i] = kind
     lib["season_reviewed"] = {"date": t["date"], "ids": [x["id"] for x in t["tracks"]]}
+    if nx:
+        lib["season_reviewed_next"] = {"date": nx["date"], "ids": [x["id"] for x in nx["tracks"]]}
     save("library.json", lib)
     print("印を付けました:", kind, " ".join(ids))
 
 
-def check():
+def check(path="today.json"):
     errs, warns = [], []
-    t = load("today.json", None)
+    t = load(path, None)
     full = load("library.json", {"tracks": {}})
     lib = full["tracks"]
-    rv = full.get("season_reviewed", {})
+    rv = full.get("season_reviewed" if path == "today.json" else "season_reviewed_next", {})
     reviewed = set(rv.get("ids", [])) if rv.get("date") == t["date"] else set()
     pending = []
     ng, good = votes()
     if set(t) != {"date", "theme", "tracks"}:
-        errs.append("today.json のキーは date / theme / tracks だけにする")
+        errs.append(path + " のキーは date / theme / tracks だけにする")
     ids = [x["id"] for x in t["tracks"]]
     for i, n in collections.Counter(ids).items():
         if n > 1:
@@ -208,7 +261,12 @@ def check():
     if liked > GOOD_MAX:
         errs.append(f"過去の曲に👍の曲が{liked}曲ある（{GOOD_MAX}曲まで。超えた分は👍のない曲に替える）")
     print(f"{t['date']} {t['theme']}：全{len(ids)}曲（新しい曲 {len(ids) - past}、過去の曲 {past}、うち👍 {liked}）")
-    if len(ids) < 40:
+    n = reviewed_draft(t["date"]) if path == "today.json" else None
+    if n:
+        ok = [x["id"] for x in n["tracks"] if x["id"] not in ng]
+        if len(set(ok) & set(ids)) < min(TARGET, len(ok)) * 0.8:
+            errs.append("ユーザーが先に聴いて確認した候補（next.json）が使われていない。`python3 tools/library.py prepare` で作り直す")
+    if len(ids) < TARGET:
         warns.append("40曲に届いていない（合う曲が足りない日はこのままでよい）")
     for w in warns:
         print("注意:", w)
@@ -242,6 +300,10 @@ if __name__ == "__main__":
         candidates(sys.argv[2])
     elif cmd == "season" and len(sys.argv) > 2:
         season(sys.argv[2], sys.argv[3:])
+    elif cmd == "prepare":
+        prepare()
+    elif cmd == "check-next":
+        sys.exit(check("next.json"))
     elif cmd == "check":
         sys.exit(check())
     elif cmd == "update":
