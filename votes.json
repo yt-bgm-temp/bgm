@@ -546,7 +546,9 @@
       "artist": "押尾コータロー",
       "good": 0,
       "remove": 1,
-      "last": "2026-12-26"
+      "last": "2026-12-26",
+      "reason": "extra",
+      "note": "Short Versionで最後がフェードアウトする。曲は嫌いではない。フル版の公式音源ならよい"
     },
     "ayMPmc0_2r8": {
       "title": "Monsters, Inc. (From \"Monsters, Inc.\")",
@@ -596,14 +598,6 @@
       "good": 1,
       "remove": 0,
       "last": "2026-12-26"
-    },
-    "ypRTzt1KrF8": {
-      "title": "ドラえもん",
-      "artist": "星野源",
-      "good": 0,
-      "remove": 1,
-      "last": "2026-12-26",
-      "reason": "extra"
     }
   }
 }

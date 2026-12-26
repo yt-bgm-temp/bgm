@@ -93,9 +93,10 @@ REASONS = {
 def ban_guide():
     v = load("votes.json", {"tracks": {}})["tracks"]
     print("\n## 🚫の読み方（ユーザーの希望。「🚫の曲の特徴に近い曲も避ける」という指示は、次のように理由ごとに読み替える）")
+    print("- Short Version・ショート版・途中でフェードアウトする短縮版は使わない。today.json の曲名に省略して書いても、YouTubeの元のタイトルで確かめる。")
     print("- どの理由でも、同じアーティストのほかの曲までは避けない。選曲ルールのNGは、🚫と関係なく今までどおり守る。")
     for key, text in REASONS.items():
-        rows = [f"{x['title']} / {x['artist']}" for x in v.values()
+        rows = [f"{x['title']} / {x['artist']}" + (f"〔{x['note']}〕" if x.get("note") else "") for x in v.values()
                 if x.get("remove", 0) > 0 and (x.get("reason") if x.get("reason") in REASONS else "only") == key]
         print(f"- {text}\n    {len(rows)}曲：" + "、".join(rows))
 
