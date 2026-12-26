@@ -103,7 +103,7 @@ let startMin = 8 * 60 + 50, endMin = 21 * 60 + 30;
 const hm = (m) => Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0');
 const LIST_URL   = 'today.json';
 const REPO       = 'yt-bgm-temp/bgm';   // 投票の保存先
-const VERSION    = '2026-12-26-6';      // ページを直したら必ず変える（開いたままの古いページを見つけるため）
+const VERSION    = '2026-12-26-7';      // ページを直したら必ず変える（開いたままの古いページを見つけるため）
 const VOTES_PATH = 'votes.json';
 const TRIMS_URL  = 'trims.json';        // 曲ごとの再生範囲（秒）
 const TOKEN_KEY  = 'bgm_github_token';
@@ -494,6 +494,35 @@ async function loadVotes() {
   markRemoved();
   renderList();
 }
+// ほかの端末で押した👍/🚫を、開いたままのページにも反映する
+let voteSerial = 0, lastSync = 0, syncing = false;
+async function syncVotes() {
+  if (syncing || votePending.size || $('dark').classList.contains('on')) return;
+  if (document.visibilityState !== 'visible' && !isPlaying) return;
+  // 鍵のある端末は15秒ごと。ない端末は公開ページのファイルを読むので45秒ごと
+  if (Date.now() - lastSync < (token() ? 15000 : 45000)) return;
+  syncing = true; lastSync = Date.now();
+  const serial = voteSerial;
+  try {
+    let data;
+    if (token()) data = (await ghGetVotes()).data;
+    else {
+      const res = await fetch(VOTES_PATH + '?t=' + Date.now(), { cache: 'no-store' });
+      if (!res.ok) return;
+      data = await res.json();
+    }
+    // 読んでいる間にこの端末で投票したら、古い内容で上書きしない
+    if (!data || !data.tracks || serial !== voteSerial || votePending.size) return;
+    if (JSON.stringify(data.tracks) === JSON.stringify(votes.tracks)) return;
+    const cur = tracks[index], wasRemoved = !!(cur && cur.removed);
+    votes = data;
+    markRemoved();
+    if (cur && isPlaying && cur.removed && !wasRemoved) next(); // 流している曲がほかの端末で🚫になった
+    renderList();
+  } catch (e) { /* 次の回でまた読む */ } finally { syncing = false; }
+}
+setInterval(syncVotes, 3000);
+
 
 // 押すと付く。付いているものをもう一度押すと解除。反対側を押すと切り替わる
 // ----- 🚫の理由（任意） -----
@@ -603,6 +632,7 @@ async function saveVote(t, state, reason) {
     setStatus('投票できませんでした：' + e.message);
   }
   votePending.delete(t.id);
+  voteSerial++; lastSync = Date.now();
   markRemoved();
   if (isPlaying && tracks[index] && tracks[index].id === t.id && tracks[index].removed) next();
   renderList();
