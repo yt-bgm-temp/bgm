@@ -38,6 +38,17 @@ XMAS = re.compile(r"christmas|x[’']?mas|\bsanta\b(?! (?:monica|fe|cruz|lucia))
                   r"|winter wonderland|tannenbaum|silent night|\bno[eë]l\b|navidad|rudolph|クリスマス|サンタ(?!ナ)|聖夜|きよしこの夜", re.I)
 
 
+# MVの最後に特典映像の予告編（番宣）が付いていた曲。trims.json に終了位置があるときだけ使える
+PROMO = {"星野源": ("SUN", "恋", "時よ", "Family Song", "ドラえもん")}
+
+
+def needs_trim(x):
+    for artist, titles in PROMO.items():
+        if artist in x["artist"] and any(x["title"].strip().lower().startswith(t.lower()) for t in titles):
+            return True
+    return False
+
+
 def season_of(lib, i, title):
     s = lib.get("seasons", {}).get(i)
     return s if s else ("xmas" if XMAS.search(title) else None)
@@ -93,6 +104,9 @@ REASONS = {
 def ban_guide():
     v = load("votes.json", {"tracks": {}})["tracks"]
     print("\n## 🚫の読み方（ユーザーの希望。「🚫の曲の特徴に近い曲も避ける」という指示は、次のように理由ごとに読み替える）")
+    print("- 番宣・コメントに注意：曲の前後に、番宣、特典映像の予告、本人のコメントや台詞が入る動画は使わない。"
+          "タイトルに Trailer・予告・特典・告知とあるもの、曲の長さより動画が明らかに長いものは疑う。"
+          "番宣を入れがちなアーティスト（星野源など）は、公式オーディオ版（「- トピック」チャンネルなど）を先に探す。")
     print("- Short Version・ショート版・途中でフェードアウトする短縮版は使わない。today.json の曲名に省略して書いても、YouTubeの元のタイトルで確かめる。")
     print("- どの理由でも、同じアーティストのほかの曲までは避けない。選曲ルールのNGは、🚫と関係なく今までどおり守る。")
     for key, text in REASONS.items():
@@ -154,6 +168,7 @@ def check():
     rv = full.get("season_reviewed", {})
     reviewed = set(rv.get("ids", [])) if rv.get("date") == t["date"] else set()
     pending = []
+    trims = load("trims.json", {"tracks": {}})["tracks"]
     ng, good = votes()
     if set(t) != {"date", "theme", "tracks"}:
         errs.append("today.json のキーは date / theme / tracks だけにする")
@@ -168,6 +183,8 @@ def check():
             errs.append(f"{name}: キーは id / title / artist だけにする")
         if not re.fullmatch(r"[A-Za-z0-9_-]{11}", x["id"]):
             errs.append(f"{name}: 動画IDの形式が違う")
+        if needs_trim(x) and not trims.get(x["id"], {}).get("end"):
+            errs.append(f"{name}: MVの最後に番宣が付いている可能性がある。終了位置（trims.json）が決まるまで使わず、番宣のない公式オーディオ版か別の曲にする")
         if x["id"] in ng:
             errs.append(f"{name}: 🚫が付いている")
         last = last_before(lib[x["id"]], t["date"]) if x["id"] in lib else None
