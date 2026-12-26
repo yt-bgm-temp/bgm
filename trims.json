@@ -1,43 +1,37 @@
 {
- "tracks": {
-  "jhOVibLEDhA": {
-   "title": "恋",
-   "artist": "星野源",
-   "end": 250,
-   "note": "4:10以降は宣伝"
-  },
-  "f5_wn8mexmM": {
-   "title": "The Feels",
-   "artist": "TWICE",
-   "end": 208,
-   "note": "3:28以降はクレジットと短い再演奏"
-  },
-  "nlR0MkrRklg": {
-   "title": "Santa Tell Me",
-   "artist": "Ariana Grande",
-   "end": 201
-  },
-  "QUQsqBqxoR4": {
-   "title": "Brave",
-   "artist": "Sara Bareilles",
-   "end": 222
-  },
-  "3ZT9_H4-hbM": {
-   "title": "You Make It Feel Like Christmas (feat. Blake Shelton)",
-   "artist": "Gwen Stefani",
-   "end": 151
-  },
-  "ypRTzt1KrF8": {
-   "title": "ドラえもん",
-   "artist": "星野源",
-   "end": 235,
-   "note": "3:55以降は番宣"
-  },
-  "q8NISkRsruU": {
-   "title": "FLOWER",
-   "artist": "押尾コータロー",
-   "end": 0.1,
-   "temp": "2026-12-26"
+  "tracks": {
+    "jhOVibLEDhA": {
+      "title": "恋",
+      "artist": "星野源",
+      "end": 250,
+      "note": "4:10以降は宣伝"
+    },
+    "f5_wn8mexmM": {
+      "title": "The Feels",
+      "artist": "TWICE",
+      "end": 208,
+      "note": "3:28以降はクレジットと短い再演奏"
+    },
+    "nlR0MkrRklg": {
+      "title": "Santa Tell Me",
+      "artist": "Ariana Grande",
+      "end": 201
+    },
+    "QUQsqBqxoR4": {
+      "title": "Brave",
+      "artist": "Sara Bareilles",
+      "end": 222
+    },
+    "3ZT9_H4-hbM": {
+      "title": "You Make It Feel Like Christmas (feat. Blake Shelton)",
+      "artist": "Gwen Stefani",
+      "end": 151
+    },
+    "ypRTzt1KrF8": {
+      "title": "ドラえもん",
+      "artist": "星野源",
+      "end": 235,
+      "note": "3:55以降は番宣"
+    }
   }
- }
 }
