@@ -108,7 +108,7 @@
 </div>
 </div>
 
-<div id="closed">このページは、いま休止中です。<button class="link" id="closedKey" style="display:block;margin:24px auto 0;color:var(--muted);font-size:12px">⚙ 鍵の設定</button></div>
+<div id="closed">このページは、いま休止中です。<span id="closedInfo" style="margin-top:16px;font-size:13px"></span><button class="link" id="closedKey" style="display:block;margin:24px auto 0;color:var(--muted);font-size:12px">⚙ 鍵の設定</button></div>
 <div id="dark" role="button" aria-label="画面を表示する"><span>タップで表示</span></div>
 
 <script>
@@ -119,7 +119,7 @@ const hm = (m) => Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0');
 const REVIEW     = new URLSearchParams(location.search).get('list') === 'next';  // 翌日の候補を先に聴いて、👍/🚫を付ける画面
 const LIST_URL   = REVIEW ? 'next.json' : 'today.json';
 const REPO       = location.hostname.endsWith('.github.io') ? location.hostname.split('.')[0] + '/bgm-data' : 'owner/bgm-data';  // リストや投票を置く非公開リポジトリ。鍵がないと読めない
-const VERSION    = '2026-12-27-3';      // ページを直したら必ず変える（開いたままの古いページを見つけるため）
+const VERSION    = '2026-12-27-4';      // ページを直したら必ず変える（開いたままの古いページを見つけるため）
 const VOTES_PATH = 'votes.json';
 const TRIMS_URL  = 'trims.json';        // 曲ごとの再生範囲（秒）
 const TOKEN_KEY  = 'bgm_data_token';
@@ -173,7 +173,7 @@ async function checkVersion() {
 // ===== 非公開のデータを読む =====
 // 変わっていなければ中身は送られてこない（ETag）。読めないときは、前回この端末で読めた内容を使う
 const etags = {}, bodies = {};
-let keyBad = false;
+let keyBad = false, keyChecked = false;
 async function dataGet(path) {
   if (!token()) throw new Error('鍵がありません');
   const saved = 'bgm_cache_' + path;
@@ -197,11 +197,12 @@ async function dataGet(path) {
   }
 }
 function setKeyBad(on) {
-  if (keyBad === on) return;
-  keyBad = on;
+  if (keyChecked && keyBad === on) return;
+  keyBad = on; keyChecked = true;
   showKeyState();
 }
 function showKeyState() {
+  $('closedInfo').textContent = !keyChecked ? '鍵を確かめています…' : keyBad ? '⚠ 鍵が正しくないか、期限が切れています' : '✅ 鍵は正しく登録されています';
   $('keyInfo').textContent = !token() ? 'この端末には鍵が登録されていません。下の「⚙ 鍵の設定」から登録すると、リストが表示されます。'
     : keyBad ? '鍵の更新が必要です（下の「⚙ 鍵の設定」）。それまでは前回のリストを流します。' : '';
 }
