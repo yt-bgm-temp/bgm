@@ -119,7 +119,7 @@ const hm = (m) => Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0');
 const REVIEW     = new URLSearchParams(location.search).get('list') === 'next';  // 翌日の候補を先に聴いて、👍/🚫を付ける画面
 const LIST_URL   = REVIEW ? 'next.json' : 'today.json';
 const REPO       = location.hostname.endsWith('.github.io') ? location.hostname.split('.')[0] + '/bgm-data' : 'owner/bgm-data';  // リストや投票を置く非公開リポジトリ。鍵がないと読めない
-const VERSION    = '2026-12-29-1';      // ページを直したら必ず変える（開いたままの古いページを見つけるため）
+const VERSION    = '2026-12-29-2';      // ページを直したら必ず変える（開いたままの古いページを見つけるため）
 const VOTES_PATH = 'votes.json';
 const TRIMS_URL  = 'trims.json';        // 曲ごとの再生範囲（秒）
 const TOKEN_KEY  = 'bgm_data_token';
@@ -132,7 +132,7 @@ let queue = [], loopEnded = false;   // これから流す曲の番号（シャ�
 let isPlaying = false, override = false, userStarted = false;
 let wakeLock = null, startCheckTimer = null;
 let votes = { tracks: {} };
-let trims = {}, cutArmed = false;
+let trims = {}, artistTrims = {}, cutArmed = false;
 let voteQueue = Promise.resolve();
 const votePending = new Set(); // 保存中の曲
 
@@ -308,7 +308,7 @@ function renderList() {
     if (mine === 'remove' && askReason()) li.appendChild(reasonRow(t));
     ol.appendChild(li);
   });
-  const cut = isPlaying && tracks[index] && trims[tracks[index].id] && trims[tracks[index].id].end;
+  const cut = isPlaying && trimOf(tracks[index]).end;
   $('now').textContent = isPlaying ? label(tracks[index]) + (cut ? '（' + Math.floor(cut / 60) + ':' + String(cut % 60).padStart(2, '0') + 'まで）' : '') : '—';
   if (REVIEW && tracks.length) {
     const left = tracks.filter(t => !t.removed).length;
@@ -337,7 +337,7 @@ function onYouTubeIframeAPIReady() {
 function playCurrent() {
   if (isClosed() || !playerReady || tracks.length === 0) return;
   loadedDate = listDate;
-  const trim = trims[tracks[index].id] || {};
+  const trim = trimOf(tracks[index]);
   cutArmed = false;
   // 終了位置は YouTube のプレイヤー自身にも渡す（画面が裏に回っていても止まるように）
   const opts = { videoId: tracks[index].id };
@@ -433,18 +433,26 @@ function takeNext() {
 
 // 終了位置が決めてある曲は、そこで次の曲へ移る（動画の最後の宣伝などを流さない）
 setInterval(() => {
-  const trim = tracks[index] && trims[tracks[index].id];
-  if (!isPlaying || !trim || !(trim.end > 0) || !player || !player.getCurrentTime) return;
+  const trim = trimOf(tracks[index]);
+  if (!isPlaying || !(trim.end > 0) || !player || !player.getCurrentTime) return;
   // 読み込み直後は前の曲の位置が返ることがあるので、終了位置より前にいるのを確かめてから働かせる
   const now = player.getCurrentTime();
   if (now < trim.end) cutArmed = true;
   else if (cutArmed && now >= trim.end + 0.7) { cutArmed = false; next(); }  // 途中で位置を動かすと上の指定が消えるための控え
 }, 300);
 
+// 再生範囲：アーティストごとの指定に、曲ごとの指定を重ねる（曲ごとの指定が優先）
+function trimOf(t) {
+  if (!t) return {};
+  const a = Object.keys(artistTrims).find(k => String(t.artist || '').includes(k));
+  return Object.assign({}, a && artistTrims[a], trims[t.id]);
+}
+
 async function loadTrims() {
   if (!token()) return;
   try {
-    trims = (await dataGet(TRIMS_URL)).tracks || {};
+    const d = await dataGet(TRIMS_URL);
+    trims = d.tracks || {}; artistTrims = d.artists || {};
   } catch (e) { /* 読めなくても全編を再生する */ }
 }
 // 休止：schedule.json の closedFrom（日本時間の日時）を過ぎたら、項目が消えるまでページ全体を使えなくする
@@ -484,9 +492,9 @@ setInterval(async () => {
   if (document.visibilityState !== 'visible' && !isPlaying) return;
   if ((saveMode() || isClosed()) && Date.now() - lastTrims < 299000) return;
   lastTrims = Date.now();
-  const before = JSON.stringify(trims);
+  const before = JSON.stringify([trims, artistTrims]);
   await Promise.all([loadTrims(), loadSchedule()]);
-  if (JSON.stringify(trims) !== before) renderList();
+  if (JSON.stringify([trims, artistTrims]) !== before) renderList();
 }, 45000);
 
 async function next() {
