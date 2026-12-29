@@ -109,6 +109,7 @@
     <div><button class="link" id="shareBtn">友達に送る</button></div>
   </div>
 
+  <div class="needkey"><a class="applink" id="whyLink" href="?list=why" hidden></a></div>
   <details class="past needkey" id="past" hidden><summary id="pastSummary"></summary><div id="pastList"></div></details>
   <div class="footer"><button class="link" id="saveBtn"></button></div>
   <div class="footer"><button class="link" id="reasonBtn"></button><button class="link" id="settingsBtn">⚙ 鍵の設定</button></div>
@@ -125,10 +126,12 @@
 let startMin = 0, endMin = 0;
 const hm = (m) => Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0');
 const REVIEW     = new URLSearchParams(location.search).get('list') === 'next';  // 翌日の候補を先に聴いて、👍/🚫を付ける画面
-const LIST_URL   = REVIEW ? 'next.json' : 'today.json';
+const WHY        = new URLSearchParams(location.search).get('list') === 'why';   // 理由のない🚫の曲に、まとめて理由を付ける画面
+const LIST_URL   = REVIEW ? 'next.json' : WHY ? 'votes.json' : 'today.json';
 const REPO       = location.hostname.endsWith('.github.io') ? location.hostname.split('.')[0] + '/bgm-data' : 'owner/bgm-data';  // リストや投票を置く非公開リポジトリ。鍵がないと読めない
-const VERSION    = '2026-12-30-3';      // ページを直したら必ず変える（開いたままの古いページを見つけるため）
+const VERSION    = '2026-12-30-4';      // ページを直したら必ず変える（開いたままの古いページを見つけるため）
 const VOTES_PATH = 'votes.json';
+const SKIPS_PATH = 'skips.json';        // 「次の曲へ」で飛ばした曲と位置
 const TRIMS_URL  = 'trims.json';        // 曲ごとの再生範囲（秒）
 const TOKEN_KEY  = 'bgm_data_token';
 const OLD_TOKEN_KEY = 'bgm_github_token';  // 以前の鍵。新しい鍵を入れたら消す
@@ -153,7 +156,7 @@ const AUTO = AUTO_MODE === '1' || AUTO_MODE === 'test';  // test は時間外で
 
 function inHours(d = new Date()) {
   if (isClosed()) return false;
-  if (REVIEW) return true;  // 候補の確認は、いつでもできる
+  if (REVIEW || WHY) return true;  // 候補の確認と理由付けは、いつでもできる
   const h = d.getHours();
   const m = h * 60 + d.getMinutes();
   return m >= startMin && m < endMin;
@@ -174,7 +177,7 @@ async function checkVersion() {
     const m = res.ok && (await res.text()).match(/const VERSION\s*=\s*'([\w-]+)'/);
     if (!m || m[1] === VERSION || isPlaying || startPending) return;
     if (new URLSearchParams(location.search).get('v') === m[1]) return; // 1回だけ試す
-    location.replace(location.pathname + '?v=' + m[1] + (REVIEW ? '&list=next' : '') + (AUTO ? '&auto=' + AUTO_MODE : ''));
+    location.replace(location.pathname + '?v=' + m[1] + (REVIEW ? '&list=next' : WHY ? '&list=why' : '') + (AUTO ? '&auto=' + AUTO_MODE : ''));
   } catch (e) { /* 通信できないときは今のまま */ }
 }
 
@@ -226,6 +229,12 @@ async function loadList() {
   try {
     const data = await dataGet(LIST_URL);
     if (REVIEW && !(data.date > todayStr())) { tracks = []; renderList(); throw new Error('いま確認する候補はありません'); }
+    if (WHY) {
+      data.date = todayStr();
+      data.tracks = Object.entries(data.tracks || {}).filter(([, v]) => (v.remove || 0) > 0 && !v.reason).reverse()
+        .map(([id, v]) => ({ id, title: v.title, artist: v.artist }));
+      if (!data.tracks.length) { tracks = []; renderList(); throw new Error('なし'); }
+    }
     const valid = (Array.isArray(data.tracks) ? data.tracks : [])
       .filter(t => t && typeof t.id === 'string' && ID_RE.test(t.id));
     if (valid.length === 0) throw new Error('有効な曲がありません');
@@ -234,14 +243,14 @@ async function loadList() {
     listDate = data.date || '';
     markRemoved();
     if (changed) { queue = []; index = -1; index = Math.max(0, takeNext()); }
-    $('theme').textContent = (REVIEW ? dayLabel(data.date) + 'の候補' : '今日のBGM') + (data.theme ? '：' + data.theme : '');
+    $('theme').textContent = (REVIEW ? dayLabel(data.date) + 'の候補' : WHY ? '🚫の理由を付ける' : '今日のBGM') + (data.theme ? '：' + data.theme : '');
     $('date').textContent = listDate;
     const today = new Date().toLocaleDateString('sv-SE'); // YYYY-MM-DD
     if (listDate && listDate < today) setStatus('※今日のリストがまだ届いていないため、' + listDate + ' のリストを流しています');
     renderList();
     return true;
   } catch (e) {
-    if (tracks.length === 0) setStatus(REVIEW ? 'いま確認する候補はありません。' : 'リストを読み込めませんでした（' + e.message + '）');
+    if (tracks.length === 0) setStatus(REVIEW ? 'いま確認する候補はありません。' : WHY ? '理由のない🚫の曲は、もうありません。' : 'リストを読み込めませんでした（' + e.message + '）');
     return false;
   }
 }
@@ -250,7 +259,7 @@ async function loadList() {
 function todayStr() { return new Date().toLocaleDateString('sv-SE'); }
 async function refreshIfStale() {
   if (isClosed()) { await loadSchedule(); return; }  // 再開していれば、ここで開き直る
-  if (REVIEW) return;
+  if (REVIEW || WHY) return;
   if (isPlaying || listDate === todayStr()) return;
   await Promise.race([loadList(), new Promise(r => setTimeout(r, 5000))]);
 }
@@ -265,7 +274,7 @@ function voteOf(id) {
 
 // 🚫が付いている曲は再生しない
 function markRemoved() {
-  tracks.forEach(t => { t.removed = voteOf(t.id) === 'remove'; });
+  tracks.forEach(t => { t.removed = !WHY && voteOf(t.id) === 'remove'; });
 }
 
 // 👍/🚫のボタン。big は、候補の確認画面の上に出す大きいボタン
@@ -286,16 +295,17 @@ function voteBox(t, big) {
   return box;
 }
 
-// 候補の確認画面：いま流している曲を、一覧まで動かさずに投票できるようにする
+// いま流している曲を、一覧まで動かさずに投票できるようにする
 function renderNowVote() {
   const box = $('nowVote'), t = tracks[index];
-  box.hidden = !(REVIEW && t && loadedDate);
+  box.hidden = !(t && (loadedDate || WHY));
   box.textContent = '';
   if (box.hidden) return;
   const title = document.createElement('div');
   title.className = 'title'; title.textContent = label(t);
   box.append(title, voteBox(t, true));
-  if (!askReason()) return;
+  if (WHY) reasonOpen = t.id;
+  else if (!askReason()) return;
   if (voteOf(t.id) === 'remove') { box.appendChild(reasonRow(t)); return; }
   // 🚫を付けると次の曲へ移るので、直前の曲の理由はここで選べるようにする
   const last = tracks.find(x => x.id === reasonOpen);
@@ -326,11 +336,12 @@ function renderList() {
     const mine = voteOf(t.id);
     const box = voteBox(t, false);
     li.appendChild(box);
-    if (mine === 'remove' && askReason()) li.appendChild(reasonRow(t));
+    if (mine === 'remove' && askReason() && !WHY) li.appendChild(reasonRow(t));
     ol.appendChild(li);
   });
   const cut = isPlaying && trimOf(tracks[index]).end;
   $('now').textContent = isPlaying ? label(tracks[index]) + (cut ? '（' + Math.floor(cut / 60) + ':' + String(cut % 60).padStart(2, '0') + 'まで）' : '') : '—';
+  if (WHY) $('reviewInfo').textContent = tracks.length ? 'あと' + tracks.length + '曲。曲を覚えていれば、聴かずに選べます。流しながら嫌なところで選ぶと、その位置も残ります。' : '';
   if (REVIEW && tracks.length) {
     const left = tracks.filter(t => !t.removed).length;
     $('reviewInfo').textContent = '🚫の曲は、次の選曲で外れます。付けない曲は候補に残ります。いま残り' + left + '曲' +
@@ -375,7 +386,7 @@ function playIndex(i) {
   if (!inHours()) override = true;
   tracks[i].failed = false;
   index = i;
-  queue = REVIEW ? orderAfter(i) : queue.filter(x => x !== i);
+  queue = REVIEW || WHY ? orderAfter(i) : queue.filter(x => x !== i);
   playCurrent();
   armStartCheck();
 }
@@ -420,7 +431,7 @@ function orderAfter(i) {  // 候補の確認では、上から順に流す
   return tracks.map((t, k) => (i + 1 + k) % tracks.length).filter(k => k !== i && !tracks[k].removed);
 }
 function shuffledOrder(avoid) {
-  if (REVIEW) return orderAfter(avoid);
+  if (REVIEW || WHY) return orderAfter(avoid);
   const a = tracks.map((t, i) => i).filter(i => !tracks[i].removed && i !== avoid);
   for (let i = a.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
@@ -539,7 +550,7 @@ function updateButton() {
   b.disabled = false;
   if (isPlaying) b.textContent = '⏸ 一時停止';
   else if (!inHours()) b.textContent = '▶ 時間外ですが再生する';
-  else b.textContent = REVIEW ? '▶ 候補を上から聴く' : '▶ 今日のBGMを再生';
+  else b.textContent = REVIEW ? '▶ 候補を上から聴く' : WHY ? '▶ この曲を聴く' : '▶ 今日のBGMを再生';
 }
 
 function armStartCheck() {
@@ -585,8 +596,8 @@ function b64decodeUtf8(b) {
   return new TextDecoder().decode(bytes);
 }
 
-async function ghGetVotes() {
-  const res = await fetch('https://api.github.com/repos/' + REPO + '/contents/' + VOTES_PATH, {
+async function ghGetVotes(path = VOTES_PATH) {
+  const res = await fetch('https://api.github.com/repos/' + REPO + '/contents/' + path, {
     headers: { 'Authorization': 'Bearer ' + token(), 'Accept': 'application/vnd.github+json' }, cache: 'no-store'
   });
   if (res.status === 404) throw new Error('鍵が無効か、権限が足りません');
@@ -598,10 +609,10 @@ async function ghGetVotes() {
   return { data, sha: j.sha };
 }
 
-async function ghPutVotes(data, sha, message) {
+async function ghPutVotes(data, sha, message, path = VOTES_PATH) {
   const body = { message, content: b64encodeUtf8(JSON.stringify(data, null, 2) + '\n') };
   if (sha) body.sha = sha;
-  const res = await fetch('https://api.github.com/repos/' + REPO + '/contents/' + VOTES_PATH, {
+  const res = await fetch('https://api.github.com/repos/' + REPO + '/contents/' + path, {
     method: 'PUT',
     headers: { 'Authorization': 'Bearer ' + token(), 'Accept': 'application/vnd.github+json', 'Content-Type': 'application/json' },
     body: JSON.stringify(body)
@@ -648,13 +659,23 @@ setInterval(syncVotes, 3000);
 // ----- 🚫の理由（任意） -----
 const REASONS = [
   ['only',  'この曲だけ'],
-  ['voice', '声が気になる'],
-  ['sound', '音が不快・激しい'],
-  ['slow',  'ゆったりしすぎ'],
+  ['shout', '急な声・掛け声'],
+  ['singer', '歌声の癖'],
+  ['harsh', '音が刺さる・歪む'],
+  ['beat',  'ビートが強い'],
+  ['busy',  'にぎやかすぎる'],
+  ['mono',  '単調・繰り返し'],
+  ['slow',  '遅い・暗い'],
+  ['old',   '古く感じる'],
   ['extra', '台詞・歓声・宣伝が入る'],
   ['blocked', '再生できない'],
-  ['unofficial', '公式ではない']
+  ['unofficial', '公式ではない'],
+  ['voice', '声が気になる'],      // ここから下は以前の分け方。付いている曲にだけ出す
+  ['sound', '音が不快・激しい']
 ];
+const OLD_REASONS = ['voice', 'sound'];
+const reasonsFor = (id) => REASONS.filter(([k]) => !OLD_REASONS.includes(k) || reasonOf(id) === k);
+const hasReason = (id) => !!((votes.tracks || {})[id] || {}).reason;
 const REASON_KEY = 'bgm_ask_reason';
 let reasonOpen = null; // 理由の選択肢を開いている曲
 function askReason() { return lsGet(REASON_KEY) !== 'off'; }
@@ -671,11 +692,11 @@ function reasonRow(t) {
   }
   row.className = 'reasons';
   const q = document.createElement('div');
-  q.className = 'q'; q.textContent = '理由（選ばなければ「この曲だけ」）';
+  q.className = 'q'; q.textContent = WHY ? 'いちばん近いものを1つ' : '理由（選ばなければ「この曲だけ」）';
   row.appendChild(q);
-  REASONS.forEach(([key, text]) => {
+  reasonsFor(t.id).forEach(([key, text]) => {
     const b = document.createElement('button');
-    b.className = 'rb' + (reasonOf(t.id) === key ? ' on' : '');
+    b.className = 'rb' + (hasReason(t.id) && reasonOf(t.id) === key ? ' on' : '');
     b.textContent = text;
     b.disabled = votePending.has(t.id);
     b.addEventListener('click', () => setReason(t, key));
@@ -687,15 +708,19 @@ function setReason(t, reason) {
   if (votePending.has(t.id)) return;
   if (!token()) { openSettings(); return; }
   reasonOpen = null;
-  if (reasonOf(t.id) === reason) { renderList(); return; }
+  if (hasReason(t.id) && reasonOf(t.id) === reason) { renderList(); return; }
+  const at = WHY ? posOf(t) : null;
   votePending.add(t.id);
   renderList();
-  voteQueue = voteQueue.then(() => saveVote(t, 'remove', reason));
+  voteQueue = voteQueue.then(() => saveVote(t, 'remove', reason, at));
 }
 // 今日のリストにない曲も含めて、🚫の曲に理由を付ける（ふだんは畳んである）
 function renderPast() {
   const items = Object.entries(votes.tracks || {}).filter(([, v]) => (v.remove || 0) > 0).reverse();
-  $('past').hidden = !askReason() || items.length === 0;
+  const left = items.filter(([, v]) => !v.reason).length;
+  $('whyLink').hidden = WHY || !left;
+  $('whyLink').textContent = '理由のない🚫（' + left + '曲）に、まとめて理由を付ける';
+  $('past').hidden = WHY || !askReason() || items.length === 0;
   $('pastSummary').textContent = '🚫の曲の理由を見る・変える（' + items.length + '曲）';
   const box = $('pastList');
   box.textContent = '';
@@ -703,7 +728,7 @@ function renderPast() {
     const row = document.createElement('div'); row.className = 'prow';
     const s = document.createElement('span'); s.textContent = label(Object.assign({ id }, v)); row.appendChild(s);
     const sel = document.createElement('select');
-    REASONS.forEach(([key, text]) => sel.add(new Option(text, key)));
+    reasonsFor(id).forEach(([key, text]) => sel.add(new Option(text, key)));
     sel.value = reasonOf(id);
     sel.disabled = votePending.has(id);
     sel.setAttribute('aria-label', (v.title || id) + ' の理由');
@@ -714,30 +739,45 @@ function renderPast() {
 }
 $('reasonBtn').addEventListener('click', () => { lsSet(REASON_KEY, askReason() ? 'off' : 'on'); reasonOpen = null; renderList(); });
 
+// いま流れている曲なら、その再生位置（秒）。流れていない曲なら null
+function posOf(t) {
+  if (!isPlaying || !loadedDate || !player || !player.getCurrentTime || !tracks[index] || tracks[index].id !== t.id) return null;
+  const v = Math.floor(player.getCurrentTime());
+  return v >= 0 ? v : null;
+}
+
 function vote(t, kind) {
   if (votePending.has(t.id)) return;
   if (!token()) { openSettings(); return; }
   const next = voteOf(t.id) === kind ? null : kind;
+  const at = next === 'remove' ? posOf(t) : null;  // 嫌だった位置を残す（押したときの位置）
   votePending.add(t.id);
   reasonOpen = next === 'remove' ? t.id : (reasonOpen === t.id ? null : reasonOpen);
   renderList();
   // 続けて別の曲を押しても、保存は1件ずつ順番に行う
-  voteQueue = voteQueue.then(() => saveVote(t, next));
+  voteQueue = voteQueue.then(() => saveVote(t, next, undefined, at));
 }
 
-async function saveVote(t, state, reason) {
+async function saveVote(t, state, reason, at = null) {
   const name = '「' + (t.title || t.id) + '」';
   try {
     let saved = false;
     for (let attempt = 0; attempt < 3 && !saved; attempt++) {
       if (attempt) await new Promise(r => setTimeout(r, 1000));
       const { data, sha } = await ghGetVotes();
+      const old = data.tracks[t.id];
       if (state === null) delete data.tracks[t.id];
       else data.tracks[t.id] = {
         title: t.title || '', artist: t.artist || '',
         good: state === 'good' ? 1 : 0, remove: state === 'remove' ? 1 : 0, last: todayStr()
       };
-      if (reason && reason !== 'only') data.tracks[t.id].reason = reason;
+      const e = data.tracks[t.id];
+      if (state === 'remove') {
+        // 理由だけを変えたときは、前に残した位置・メモ・日付を消さない
+        if (old && (old.remove || 0) > 0) { e.last = old.last || e.last; ['reason', 'note', 'at'].forEach(k => { if (old[k] !== undefined) e[k] = old[k]; }); }
+        if (reason) e.reason = reason;
+        if (at !== null) e.at = at;
+      }
       const icon = reason ? '🚫の理由（' + REASONS.find(r => r[0] === reason)[1] + '）: ' : state === 'good' ? '👍 ' : state === 'remove' ? '🚫 ' : '投票を解除: ';
       saved = await ghPutVotes(data, sha, icon + label(t));
       if (saved) votes = data;
@@ -750,12 +790,58 @@ async function saveVote(t, state, reason) {
     else setStatus(name + 'の投票を解除しました。');
   } catch (e) {
     setStatus('投票できませんでした：' + e.message);
+    votePending.delete(t.id);
+    renderList();
+    return;
   }
   votePending.delete(t.id);
+  if (WHY) { doneWhy(t); return; }
   voteSerial++; lastSync = Date.now();
   markRemoved();
   if (isPlaying && tracks[index] && tracks[index].id === t.id && tracks[index].removed) next();
   renderList();
+}
+
+// 理由を付け終えた曲を一覧から外し、次の曲へ
+function doneWhy(t) {
+  voteSerial++; lastSync = Date.now();
+  const i = tracks.findIndex(x => x.id === t.id);
+  if (i !== -1) {
+    const playing = isPlaying && i === index;
+    tracks.splice(i, 1); queue = [];
+    if (i < index) index--;
+    if (index >= tracks.length) index = 0;
+    if (!tracks.length) {
+      if (playerReady) player.stopVideo();
+      isPlaying = false; setStatus('すべての🚫に理由が付きました。ありがとうございます。');
+    } else if (playing) { queue = orderAfter(index); playCurrent(); }
+    else if (i === index) loadedDate = '';  // 止まっているプレイヤーには前の曲が残っているので、次は読み込み直す
+  }
+  renderList(); updateButton();
+}
+
+// ----- 「次の曲へ」で飛ばした曲を残す（別の日にも飛ばした曲は、選曲で外す） -----
+async function saveSkip(t, at) {
+  try {
+    for (let attempt = 0; attempt < 3; attempt++) {
+      if (attempt) await new Promise(r => setTimeout(r, 1000));
+      const { data, sha } = await ghGetVotes(SKIPS_PATH);
+      const e = data.tracks[t.id] || (data.tracks[t.id] = { title: t.title || '', artist: t.artist || '', skips: {} });
+      if (e.skips[todayStr()] !== undefined) return;  // 同じ日は1回だけ
+      e.skips[todayStr()] = at;
+      if (await ghPutVotes(data, sha, '飛ばした: ' + label(t), SKIPS_PATH)) return;
+    }
+  } catch (e) { /* 残せなくても再生は続ける */ }
+}
+function skipNow() {
+  if (!playerReady || !tracks.length) return;
+  const t = tracks[index], at = posOf(t);
+  const end = trimOf(t).end || (player.getDuration ? player.getDuration() : 0);
+  userStarted = true;
+  next();
+  // 候補の確認中や、終わり際に飛ばしたものは数えない
+  if (REVIEW || WHY || at === null || !token() || (end > 0 && at > end * 0.85)) return;
+  voteQueue = voteQueue.then(() => saveSkip(t, at));
 }
 
 function openSettings() {
@@ -847,14 +933,23 @@ document.addEventListener('visibilitychange', () => {
 if (REVIEW) {
   $('theme').textContent = '次の候補';
   $('listLabel').textContent = '候補（曲名をタップで再生）';
-  $('reviewBtns').hidden = false;
   $('modeLink').hidden = false;
   $('modeLink').href = location.pathname;
   $('modeLink').textContent = '今日のBGMに戻る';
   $('appLink').hidden = true;
-  $('skip30').addEventListener('click', () => { if (isPlaying) player.seekTo(player.getCurrentTime() + 30, true); });
-  $('skipNext').addEventListener('click', () => { if (playerReady && tracks.length) { userStarted = true; next(); } });
 }
+if (WHY) {
+  $('theme').textContent = '🚫の理由を付ける';
+  $('listLabel').textContent = '理由のない🚫（曲名をタップで再生）';
+  $('modeLink').hidden = false;
+  $('modeLink').href = location.pathname;
+  $('modeLink').textContent = '今日のBGMに戻る';
+  $('appLink').hidden = true;
+}
+$('reviewBtns').hidden = !token();
+$('skip30').hidden = !(REVIEW || WHY);
+$('skip30').addEventListener('click', () => { if (isPlaying) player.seekTo(player.getCurrentTime() + 30, true); });
+$('skipNext').addEventListener('click', skipNow);
 
 // ===== 通信量を抑える（端末ごと）。画面を最小にして、YouTubeが選ぶ画質を下げやすくし、確認の間隔を5分にする =====
 function saveMode() { return lsGet('bgm_save_data') === 'on'; }
