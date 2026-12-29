@@ -119,7 +119,7 @@ const hm = (m) => Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0');
 const REVIEW     = new URLSearchParams(location.search).get('list') === 'next';  // 翌日の候補を先に聴いて、👍/🚫を付ける画面
 const LIST_URL   = REVIEW ? 'next.json' : 'today.json';
 const REPO       = location.hostname.endsWith('.github.io') ? location.hostname.split('.')[0] + '/bgm-data' : 'owner/bgm-data';  // リストや投票を置く非公開リポジトリ。鍵がないと読めない
-const VERSION    = '2026-12-29-2';      // ページを直したら必ず変える（開いたままの古いページを見つけるため）
+const VERSION    = '2026-12-30-1';      // ページを直したら必ず変える（開いたままの古いページを見つけるため）
 const VOTES_PATH = 'votes.json';
 const TRIMS_URL  = 'trims.json';        // 曲ごとの再生範囲（秒）
 const TOKEN_KEY  = 'bgm_data_token';
@@ -231,7 +231,6 @@ async function loadList() {
     const today = new Date().toLocaleDateString('sv-SE'); // YYYY-MM-DD
     if (listDate && listDate < today) setStatus('※今日のリストがまだ届いていないため、' + listDate + ' のリストを流しています');
     renderList();
-    if (!REVIEW) showNextLink();
     return true;
   } catch (e) {
     if (tracks.length === 0) setStatus(REVIEW ? 'いま確認する候補はありません。' : 'リストを読み込めませんでした（' + e.message + '）');
@@ -246,16 +245,6 @@ async function refreshIfStale() {
   if (REVIEW) return;
   if (isPlaying || listDate === todayStr()) return;
   await Promise.race([loadList(), new Promise(r => setTimeout(r, 5000))]);
-}
-
-// 翌日の候補があるときだけ、確認の画面への入り口を出す
-async function showNextLink() {
-  try {
-    const d = await dataGet('next.json');
-    const on = !!(d && d.date > todayStr() && d.tracks && d.tracks.length);
-    $('modeLink').hidden = !on;
-    if (on) $('modeLink').textContent = dayLabel(d.date) + 'の候補を先に聴く（' + d.tracks.length + '曲）';
-  } catch (e) { /* 入り口が出ないだけ */ }
 }
 
 // 1曲につき 👍 か 🚫 のどちらか1つだけ。votes.json の記録をそのまま今の状態とする
