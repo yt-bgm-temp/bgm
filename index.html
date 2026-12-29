@@ -63,7 +63,7 @@
   .review { display:flex; gap:8px; margin:-4px 0 8px; }
   .review[hidden] { display:none; }
   .review button { flex:1; padding:12px; font-size:15px; border:1px solid #333845; border-radius:10px; background:var(--card); color:var(--text); }
-  #nowVote { margin-top:12px; }
+  #nowVote { margin:12px 0; }
   #nowVote[hidden] { display:none; }
   #nowVote .title { font-size:16px; font-weight:600; margin-bottom:8px; }
   #nowVote .votes { gap:8px; }
@@ -87,9 +87,9 @@
   </header>
 
   <div class="player"><div id="player"></div></div>
-  <div id="nowVote" hidden></div>
   <button id="playBtn" disabled>読み込み中…</button>
   <div class="review" id="reviewBtns" hidden><button id="skip30">30秒進める</button><button id="skipNext">次の曲へ</button></div>
+  <div id="nowVote" hidden></div>
   <div class="meta" id="reviewInfo"></div>
   <div class="meta" id="keyInfo" style="color:var(--warn);margin-top:8px"></div>
   <div id="status"></div>
@@ -127,7 +127,7 @@ const hm = (m) => Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0');
 const REVIEW     = new URLSearchParams(location.search).get('list') === 'next';  // 翌日の候補を先に聴いて、👍/🚫を付ける画面
 const LIST_URL   = REVIEW ? 'next.json' : 'today.json';
 const REPO       = location.hostname.endsWith('.github.io') ? location.hostname.split('.')[0] + '/bgm-data' : 'owner/bgm-data';  // リストや投票を置く非公開リポジトリ。鍵がないと読めない
-const VERSION    = '2026-12-30-2';      // ページを直したら必ず変える（開いたままの古いページを見つけるため）
+const VERSION    = '2026-12-30-3';      // ページを直したら必ず変える（開いたままの古いページを見つけるため）
 const VOTES_PATH = 'votes.json';
 const TRIMS_URL  = 'trims.json';        // 曲ごとの再生範囲（秒）
 const TOKEN_KEY  = 'bgm_data_token';
