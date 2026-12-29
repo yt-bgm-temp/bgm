@@ -119,7 +119,7 @@ const hm = (m) => Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0');
 const REVIEW     = new URLSearchParams(location.search).get('list') === 'next';  // 翌日の候補を先に聴いて、👍/🚫を付ける画面
 const LIST_URL   = REVIEW ? 'next.json' : 'today.json';
 const REPO       = location.hostname.endsWith('.github.io') ? location.hostname.split('.')[0] + '/bgm-data' : 'owner/bgm-data';  // リストや投票を置く非公開リポジトリ。鍵がないと読めない
-const VERSION    = '2026-12-27-4';      // ページを直したら必ず変える（開いたままの古いページを見つけるため）
+const VERSION    = '2026-12-29-1';      // ページを直したら必ず変える（開いたままの古いページを見つけるため）
 const VOTES_PATH = 'votes.json';
 const TRIMS_URL  = 'trims.json';        // 曲ごとの再生範囲（秒）
 const TOKEN_KEY  = 'bgm_data_token';
@@ -208,6 +208,10 @@ function showKeyState() {
 }
 
 // ===== リストの読み込み =====
+function dayLabel(date) {  // 翌日なら「明日」、それより先は「1/5（火）」
+  const d = new Date(date + 'T00:00:00'), t = new Date(todayStr() + 'T00:00:00');
+  return Math.round((d - t) / 86400000) === 1 ? '明日' : (d.getMonth() + 1) + '/' + d.getDate() + '（' + '日月火水木金土'[d.getDay()] + '）';
+}
 async function loadList() {
   if (!token()) return false;
   await Promise.all([loadTrims(), loadSchedule()]);
@@ -222,7 +226,7 @@ async function loadList() {
     listDate = data.date || '';
     markRemoved();
     if (changed) { queue = []; index = -1; index = Math.max(0, takeNext()); }
-    $('theme').textContent = (REVIEW ? '明日の候補' : '今日のBGM') + (data.theme ? '：' + data.theme : '');
+    $('theme').textContent = (REVIEW ? dayLabel(data.date) + 'の候補' : '今日のBGM') + (data.theme ? '：' + data.theme : '');
     $('date').textContent = listDate;
     const today = new Date().toLocaleDateString('sv-SE'); // YYYY-MM-DD
     if (listDate && listDate < today) setStatus('※今日のリストがまだ届いていないため、' + listDate + ' のリストを流しています');
@@ -250,7 +254,7 @@ async function showNextLink() {
     const d = await dataGet('next.json');
     const on = !!(d && d.date > todayStr() && d.tracks && d.tracks.length);
     $('modeLink').hidden = !on;
-    if (on) $('modeLink').textContent = '明日の候補を先に聴く（' + d.tracks.length + '曲）';
+    if (on) $('modeLink').textContent = dayLabel(d.date) + 'の候補を先に聴く（' + d.tracks.length + '曲）';
   } catch (e) { /* 入り口が出ないだけ */ }
 }
 
@@ -812,8 +816,8 @@ document.addEventListener('visibilitychange', () => {
 
 // ===== 翌日の候補を確認する画面 =====
 if (REVIEW) {
-  $('theme').textContent = '明日の候補';
-  $('listLabel').textContent = '明日の候補（曲名をタップで再生）';
+  $('theme').textContent = '次の候補';
+  $('listLabel').textContent = '候補（曲名をタップで再生）';
   $('reviewBtns').hidden = false;
   $('modeLink').hidden = false;
   $('modeLink').href = location.pathname;
