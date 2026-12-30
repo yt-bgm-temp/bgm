@@ -129,7 +129,7 @@ const REVIEW     = new URLSearchParams(location.search).get('list') === 'next'; 
 const WHY        = new URLSearchParams(location.search).get('list') === 'why';   // 理由のない🚫の曲に、まとめて理由を付ける画面
 const LIST_URL   = REVIEW ? 'next.json' : WHY ? 'votes.json' : 'today.json';
 const REPO       = location.hostname.endsWith('.github.io') ? location.hostname.split('.')[0] + '/bgm-data' : 'owner/bgm-data';  // リストや投票を置く非公開リポジトリ。鍵がないと読めない
-const VERSION    = '2026-12-30-4';      // ページを直したら必ず変える（開いたままの古いページを見つけるため）
+const VERSION    = '2026-12-30-5';      // ページを直したら必ず変える（開いたままの古いページを見つけるため）
 const VOTES_PATH = 'votes.json';
 const SKIPS_PATH = 'skips.json';        // 「次の曲へ」で飛ばした曲と位置
 const TRIMS_URL  = 'trims.json';        // 曲ごとの再生範囲（秒）
@@ -661,6 +661,7 @@ const REASONS = [
   ['only',  'この曲だけ'],
   ['shout', '急な声・掛け声'],
   ['singer', '歌声の癖'],
+  ['lyrics', '歌詞が気になる'],
   ['harsh', '音が刺さる・歪む'],
   ['beat',  'ビートが強い'],
   ['busy',  'にぎやかすぎる'],
