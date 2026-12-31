@@ -111,7 +111,7 @@
     <div><button class="link" id="shareBtn">友達に送る</button></div>
   </div>
 
-  <div class="needkey"><a class="applink" id="checkLink" href="?list=check">今日の曲を確認する（飛ばしても記録しない）</a></div>
+  <div class="needkey"><a class="applink" id="checkLink" href="?list=check">次の曲を先に確認する（飛ばしても記録しない）</a></div>
   <div class="needkey"><a class="applink" id="whyLink" href="?list=why" hidden></a></div>
   <details class="past needkey" id="past" hidden><summary id="pastSummary"></summary><div id="pastList"></div></details>
   <div class="footer"><button class="link" id="saveBtn"></button></div>
@@ -134,7 +134,7 @@ const CHECK      = new URLSearchParams(location.search).get('list') === 'check';
 const TRY        = (new URLSearchParams(location.search).get('try') || '').match(/^[A-Za-z0-9_-]{11}$/)?.[0] || '';  // 1曲だけ、決めた秒数で試し聴きする画面
 const LIST_URL   = TRY ? 'trims.json' : REVIEW ? 'next.json' : WHY ? 'votes.json' : 'today.json';
 const REPO       = location.hostname.endsWith('.github.io') ? location.hostname.split('.')[0] + '/bgm-data' : 'owner/bgm-data';  // リストや投票を置く非公開リポジトリ。鍵がないと読めない
-const VERSION    = '2027-01-01-2';      // ページを直したら必ず変える（開いたままの古いページを見つけるため）
+const VERSION    = '2027-01-01-3';      // ページを直したら必ず変える（開いたままの古いページを見つけるため）
 const VOTES_PATH = 'votes.json';
 const CHECKS_PATH = 'checks.json';      // 確認の画面でOKにした曲
 const SKIPS_PATH = 'skips.json';        // 「次の曲へ」で飛ばした曲と位置
@@ -233,7 +233,14 @@ async function loadList() {
   if (!token()) return false;
   await Promise.all([loadTrims(), loadSchedule()]);
   try {
-    const data = await dataGet(LIST_URL);
+    let data = await dataGet(LIST_URL);
+    // 翌日のリストは前の日に作られる。確認の画面では翌日分を先に出し、当日の切り替えが遅れているときは、いつもの画面でもそれを使う
+    if (LIST_URL === 'today.json' && (CHECK || data.date < todayStr())) {
+      try {
+        const n = await dataGet('tomorrow.json');
+        if ((n.tracks || []).length && (CHECK ? n.date > data.date && n.date >= todayStr() : n.date === todayStr())) data = n;
+      } catch (e) { /* なければ today.json のまま */ }
+    }
     if (REVIEW && !(data.date > todayStr())) { tracks = []; renderList(); throw new Error('いま確認する候補はありません'); }
     if (TRY) {
       const x = (data.tracks || {})[TRY] || {};
@@ -256,7 +263,7 @@ async function loadList() {
     markRemoved();
     if (changed) { queue = []; index = -1; index = Math.max(0, takeNext()); }
     toFirstUnchecked();
-    $('theme').textContent = (TRY ? '試し聴き' : REVIEW ? dayLabel(data.date) + 'の候補' : WHY ? '🚫の理由を付ける' : CHECK ? '今日の曲を確認' : '今日のBGM') + (data.theme ? '：' + data.theme : '');
+    $('theme').textContent = (TRY ? '試し聴き' : REVIEW ? dayLabel(data.date) + 'の候補' : WHY ? '🚫の理由を付ける' : CHECK ? dayLabel(data.date) + 'の曲を確認' : '今日のBGM') + (data.theme ? '：' + data.theme : '');
     $('date').textContent = listDate;
     const today = new Date().toLocaleDateString('sv-SE'); // YYYY-MM-DD
     if (listDate && listDate < today) setStatus('※今日のリストがまだ届いていないため、' + listDate + ' のリストを流しています');
@@ -273,7 +280,7 @@ function todayStr() { return new Date().toLocaleDateString('sv-SE'); }
 async function refreshIfStale() {
   if (isClosed()) { await loadSchedule(); return; }  // 再開していれば、ここで開き直る
   if (REVIEW || WHY || TRY) return;
-  if (isPlaying || listDate === todayStr()) return;
+  if (isPlaying || listDate >= todayStr()) return;
   await Promise.race([loadList(), new Promise(r => setTimeout(r, 5000))]);
 }
 
@@ -622,7 +629,7 @@ function finishCheck() {
   flushOk();
   if (playerReady) player.stopVideo();
   isPlaying = false; loadedDate = ''; queue = [];
-  setStatus('今日の曲の確認が終わりました。');
+  setStatus('確認が終わりました。');
   renderList(); updateButton();
 }
 
@@ -1071,7 +1078,7 @@ if (WHY) {
   $('appLink').hidden = true;
 }
 if (CHECK) {
-  $('theme').textContent = '今日の曲を確認';
+  $('theme').textContent = '次の曲を確認';
   $('skipNext').textContent = 'OK・次の曲へ';
   $('modeLink').hidden = false;
   $('modeLink').href = location.pathname;
