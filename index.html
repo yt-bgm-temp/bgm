@@ -26,7 +26,9 @@
   #playBtn:disabled { opacity:.5; }
   .card { background:var(--card); border-radius:12px; padding:14px; margin-top:12px; }
   .label { color:var(--muted); font-size:12px; margin-bottom:6px; display:flex; justify-content:space-between; }
-  .now { font-size:17px; font-weight:600; }
+  .now { font-size:18px; font-weight:600; line-height:1.35; margin:12px 0 0; }
+  .now:empty { display:none; }
+  .now small { display:block; font-size:14px; font-weight:400; color:var(--muted); margin-top:2px; }
   #status { color:var(--warn); font-size:14px; min-height:1.2em; margin-top:8px; }
   ol { margin:0; padding:0; list-style:none; counter-reset: n; }
   li.track { display:flex; align-items:center; gap:8px; padding:8px 0; border-top:1px solid #262a33; counter-increment: n; }
@@ -65,7 +67,6 @@
   .review button { flex:1; padding:12px; font-size:15px; border:1px solid #333845; border-radius:10px; background:var(--card); color:var(--text); }
   #nowVote { margin:12px 0; }
   #nowVote[hidden] { display:none; }
-  #nowVote .title { font-size:16px; font-weight:600; margin-bottom:8px; }
   #nowVote .votes { gap:8px; }
   #nowVote .votes .vb { flex:1; padding:14px; font-size:17px; color:var(--text); }
   #nowVote .reasons, #nowVote .rtag { padding:8px 0 0; }
@@ -87,6 +88,7 @@
   </header>
 
   <div class="player"><div id="player"></div></div>
+  <div class="now" id="now"></div>
   <button id="playBtn" disabled>読み込み中…</button>
   <div class="review" id="reviewBtns" hidden><button id="skip30">30秒進める</button><button id="skipNext">次の曲へ</button></div>
   <div id="nowVote" hidden></div>
@@ -96,9 +98,7 @@
   <a class="applink" id="modeLink" href="?list=next" hidden></a>
 
   <div class="card needkey">
-    <div class="label">再生中</div>
-    <div class="now" id="now">—</div>
-    <div class="label" style="margin-top:10px">次の曲</div>
+    <div class="label">次の曲</div>
     <div id="next">—</div>
   </div>
 
@@ -129,7 +129,7 @@ const REVIEW     = new URLSearchParams(location.search).get('list') === 'next'; 
 const WHY        = new URLSearchParams(location.search).get('list') === 'why';   // 理由のない🚫の曲に、まとめて理由を付ける画面
 const LIST_URL   = REVIEW ? 'next.json' : WHY ? 'votes.json' : 'today.json';
 const REPO       = location.hostname.endsWith('.github.io') ? location.hostname.split('.')[0] + '/bgm-data' : 'owner/bgm-data';  // リストや投票を置く非公開リポジトリ。鍵がないと読めない
-const VERSION    = '2026-12-30-5';      // ページを直したら必ず変える（開いたままの古いページを見つけるため）
+const VERSION    = '2026-12-31-1';      // ページを直したら必ず変える（開いたままの古いページを見つけるため）
 const VOTES_PATH = 'votes.json';
 const SKIPS_PATH = 'skips.json';        // 「次の曲へ」で飛ばした曲と位置
 const TRIMS_URL  = 'trims.json';        // 曲ごとの再生範囲（秒）
@@ -301,9 +301,7 @@ function renderNowVote() {
   box.hidden = !(t && (loadedDate || WHY));
   box.textContent = '';
   if (box.hidden) return;
-  const title = document.createElement('div');
-  title.className = 'title'; title.textContent = label(t);
-  box.append(title, voteBox(t, true));
+  box.append(voteBox(t, true));
   if (WHY) reasonOpen = t.id;
   else if (!askReason()) return;
   if (voteOf(t.id) === 'remove') { box.appendChild(reasonRow(t)); return; }
@@ -339,8 +337,15 @@ function renderList() {
     if (mine === 'remove' && askReason() && !WHY) li.appendChild(reasonRow(t));
     ol.appendChild(li);
   });
-  const cut = isPlaying && trimOf(tracks[index]).end;
-  $('now').textContent = isPlaying ? label(tracks[index]) + (cut ? '（' + Math.floor(cut / 60) + ':' + String(cut % 60).padStart(2, '0') + 'まで）' : '') : '—';
+  // 動画のすぐ下に、いまの曲名とアーティスト名を出す（一時停止中も残す）
+  const cur = tracks[index], now = $('now');
+  now.textContent = '';
+  if (cur && (isPlaying || loadedDate || WHY)) {
+    const cut = Math.floor(trimOf(cur).end || 0);
+    const sub = document.createElement('small');
+    sub.textContent = [cur.artist, cut ? Math.floor(cut / 60) + ':' + String(cut % 60).padStart(2, '0') + 'まで' : ''].filter(Boolean).join('　');
+    now.append(cur.title || cur.id, sub);
+  }
   if (WHY) $('reviewInfo').textContent = tracks.length ? 'あと' + tracks.length + '曲。曲を覚えていれば、聴かずに選べます。流しながら嫌なところで選ぶと、その位置も残ります。' : '';
   if (REVIEW && tracks.length) {
     const left = tracks.filter(t => !t.removed).length;
