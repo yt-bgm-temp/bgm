@@ -133,8 +133,9 @@ const WHY        = new URLSearchParams(location.search).get('list') === 'why';  
 const CHECK      = new URLSearchParams(location.search).get('list') === 'check'; // 今日のリストを、流す前に上から確かめる画面
 const LIST_URL   = REVIEW ? 'next.json' : WHY ? 'votes.json' : 'today.json';
 const REPO       = location.hostname.endsWith('.github.io') ? location.hostname.split('.')[0] + '/bgm-data' : 'owner/bgm-data';  // リストや投票を置く非公開リポジトリ。鍵がないと読めない
-const VERSION    = '2026-12-31-2';      // ページを直したら必ず変える（開いたままの古いページを見つけるため）
+const VERSION    = '2027-01-01-1';      // ページを直したら必ず変える（開いたままの古いページを見つけるため）
 const VOTES_PATH = 'votes.json';
+const CHECKS_PATH = 'checks.json';      // 確認の画面でOKにした曲
 const SKIPS_PATH = 'skips.json';        // 「次の曲へ」で飛ばした曲と位置
 const TRIMS_URL  = 'trims.json';        // 曲ごとの再生範囲（秒）
 const TOKEN_KEY  = 'bgm_data_token';
@@ -242,6 +243,7 @@ async function loadList() {
     const valid = (Array.isArray(data.tracks) ? data.tracks : [])
       .filter(t => t && typeof t.id === 'string' && ID_RE.test(t.id));
     if (valid.length === 0) throw new Error('有効な曲がありません');
+    if (CHECK) await prepareCheck(valid, data.date);
     const changed = data.date !== listDate || valid.map(t => t.id).join() !== tracks.map(t => t.id).join();
     tracks = valid;
     listDate = data.date || '';
@@ -354,8 +356,10 @@ function renderList() {
   }
   if (WHY) $('reviewInfo').textContent = tracks.length ? 'あと' + tracks.length + '曲。曲を覚えていれば、聴かずに選べます。流しながら嫌なところで選ぶと、その位置も残ります。' : '';
   if (CHECK && tracks.length) {
-    const n = leftToCheck().length, g = tracks.filter(t => voteOf(t.id) === 'good').length;
-    $('reviewInfo').textContent = (n ? '確認していない曲：あと' + n + '曲。' : 'すべて確認しました。') + '「OK・次の曲へ」を押しても、選曲には影響しません。' + (g ? '👍の付いた' + g + '曲は省いています。' : '');
+    const left = leftToCheck(), hot = left.filter(t => suspects.has(t.id)).length;
+    $('reviewInfo').textContent = !left.length ? 'すべて確認しました。'
+      : (hot ? '先に確かめたい曲：あと' + hot + '曲（全部で' + left.length + '曲）。' : suspects.size ? '先に確かめたい曲は終わりました。ここでやめても大丈夫です（残り' + left.length + '曲）。' : '確認していない曲：あと' + left.length + '曲。')
+        + '「OK・次の曲へ」は、選曲には影響しません。';
   }
   if (REVIEW && tracks.length) {
     const left = tracks.filter(t => !t.removed).length;
@@ -549,10 +553,53 @@ function checkedIds() {
   try { const d = JSON.parse(lsGet('bgm_checked')); if (d && d.date === listDate && Array.isArray(d.ids)) return d.ids; } catch (e) {}
   return [];
 }
-function isChecked(t) { return CHECK && (voteOf(t.id) === 'good' || checkedIds().includes(t.id)); }
+function isChecked(t) { return CHECK && (voteOf(t.id) === 'good' || checkedElse.has(t.id) || checkedIds().includes(t.id)); }
+// 気になりそうな曲（点の高い曲）から並べる。点のない曲は中ほどに置く。ほかの端末で確認した曲も読み込む
+let suspects = new Set(), checkedElse = new Set(), okWait = new Set(), okTimer = null;
+async function prepareCheck(list, date) {
+  try {
+    const a = (await dataGet('audio.json')).tracks || {};
+    const point = (t) => { const x = a[t.id] || {}; return x.voice === undefined ? 5.5 : Math.max(x.voice, x.noise); };
+    suspects = new Set(list.filter(t => point(t) >= 7).map(t => t.id));
+    list.sort((x, y) => point(y) - point(x));
+  } catch (e) { /* 点が読めなければ、元の並びのまま */ }
+  try {
+    const c = (await dataGet(CHECKS_PATH)).tracks || {};
+    checkedElse = new Set(checkAgain ? [] : Object.keys(c).filter(id => (c[id].ok || []).includes(date)));
+  } catch (e) {}
+}
+let checkAgain = false;
+// OKにした曲は、少しためてからまとめて保存する（当たり具合を測るためと、ほかの端末で続きから始めるため）
+function queueOk(t) {
+  if (!token()) return;
+  okWait.add(t.id);
+  clearTimeout(okTimer); okTimer = setTimeout(flushOk, 15000);
+}
+function flushOk() {
+  clearTimeout(okTimer);
+  if (!okWait.size) return;
+  // 前に送りそびれた分も一緒に送る
+  const ids = [...new Set([...okWait, ...checkedIds()])].filter(id => voteOf(id) !== 'remove' && !checkedElse.has(id)), date = listDate;
+  okWait.clear();
+  if (!ids.length) return;
+  voteQueue = voteQueue.then(() => saveOk(ids, date));
+}
+async function saveOk(ids, date) {
+  try {
+    for (let attempt = 0; attempt < 3; attempt++) {
+      if (attempt) await new Promise(r => setTimeout(r, 1000));
+      const { data, sha } = await ghGetVotes(CHECKS_PATH);
+      ids.forEach(id => { const e = data.tracks[id] || (data.tracks[id] = { ok: [] }); if (!e.ok.includes(date)) e.ok.push(date); });
+      if (await ghPutVotes(data, sha, '確認でOK: ' + ids.length + '曲', CHECKS_PATH)) return;
+    }
+  } catch (e) { /* 下で次の機会に回す */ }
+  if (date === listDate) ids.forEach(id => okWait.add(id));
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushOk(); });
 function markChecked(t) {
   if (!t || !loadedDate || isChecked(t)) return;
   lsSet('bgm_checked', JSON.stringify({ date: listDate, ids: [...checkedIds(), t.id] }));
+  if (voteOf(t.id) !== 'remove' && !votePending.has(t.id)) queueOk(t);
 }
 function leftToCheck() { return tracks.filter(t => !t.removed && !isChecked(t)); }
 // まだ流していないうちは、確認していない最初の曲に合わせておく
@@ -562,6 +609,7 @@ function toFirstUnchecked() {
   if (i !== -1 && i !== index) { index = i; queue = []; }
 }
 function finishCheck() {
+  flushOk();
   if (playerReady) player.stopVideo();
   isPlaying = false; loadedDate = ''; queue = [];
   setStatus('今日の曲の確認が終わりました。');
@@ -609,7 +657,7 @@ $('playBtn').addEventListener('click', async () => {
   userStarted = true;
   override = !inHours();
   setStatus('');
-  if (CHECK && !leftToCheck().length) { lsSet('bgm_checked', ''); toFirstUnchecked(); }
+  if (CHECK && !leftToCheck().length) { lsSet('bgm_checked', ''); checkedElse.clear(); checkAgain = true; toFirstUnchecked(); }
   startPending = true;
   try { await refreshIfStale(); } finally { startPending = false; }
   if (isPlaying) return;  // 待っている間に自動再生が始まった場合
