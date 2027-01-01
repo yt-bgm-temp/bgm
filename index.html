@@ -133,7 +133,7 @@ const WHY        = new URLSearchParams(location.search).get('list') === 'why';  
 const CHECK      = new URLSearchParams(location.search).get('list') === 'check'; // 今日のリストを、流す前に上から確かめる画面
 const LIST_URL   = REVIEW ? 'next.json' : WHY ? 'votes.json' : 'today.json';
 const REPO       = location.hostname.endsWith('.github.io') ? location.hostname.split('.')[0] + '/bgm-data' : 'owner/bgm-data';  // リストや投票を置く非公開リポジトリ。鍵がないと読めない
-const VERSION    = '2027-01-01-4';      // ページを直したら必ず変える（開いたままの古いページを見つけるため）
+const VERSION    = '2027-01-01-5';      // ページを直したら必ず変える（開いたままの古いページを見つけるため）
 const VOTES_PATH = 'votes.json';
 const CHECKS_PATH = 'checks.json';      // 確認の画面でOKにした曲
 const SKIPS_PATH = 'skips.json';        // 「次の曲へ」で飛ばした曲と位置
@@ -228,6 +228,27 @@ function dayLabel(date) {  // 翌日なら「明日」、それより先は「1/
   const d = new Date(date + 'T00:00:00'), t = new Date(todayStr() + 'T00:00:00');
   return Math.round((d - t) / 86400000) === 1 ? '明日' : (d.getMonth() + 1) + '/' + d.getDate() + '（' + '日月火水木金土'[d.getDay()] + '）';
 }
+// 翌日のリストは、再生できるか・音に問題がないかの検査が終わった曲だけを見せる。検査の結果は audio.json に載る
+let inspecting = 0, inspectTimer = null;   // 検査中の曲数
+async function onlyInspected(data) {
+  clearTimeout(inspectTimer); inspecting = 0;
+  // 検査が止まったままでも確認できるよう、前日の15時を過ぎたら全部見せる
+  if (!(data.date > todayStr()) || new Date().getHours() >= 15) return data;
+  let known;
+  try { known = (await dataGet('audio.json')).tracks || {}; } catch (e) { return data; }
+  const ready = data.tracks.filter(t => known[t.id]);
+  inspecting = data.tracks.length - ready.length;
+  if (!inspecting) return data;
+  inspectTimer = setTimeout(async () => { if (!isPlaying) { await loadList(); updateButton(); } }, 120000);   // 2分ごとに見直す
+  if (inspecting > data.tracks.length / 4) {
+    tracks = []; listDate = ''; queue = [];
+    $('theme').textContent = dayLabel(data.date) + 'の曲を確認';
+    renderList();
+    throw new Error('検査中');
+  }
+  return { ...data, tracks: ready };
+}
+
 async function loadList() {
   if (!token()) return false;
   await Promise.all([loadTrims(), loadSchedule()]);
@@ -240,6 +261,7 @@ async function loadList() {
         if ((n.tracks || []).length && (CHECK ? n.date > data.date && n.date >= todayStr() : n.date === todayStr())) data = n;
       } catch (e) { /* なければ today.json のまま */ }
     }
+    if (CHECK) data = await onlyInspected(data);
     if (REVIEW && !(data.date > todayStr())) { tracks = []; renderList(); throw new Error('いま確認する候補はありません'); }
     if (WHY) {
       data.date = todayStr();
@@ -262,9 +284,10 @@ async function loadList() {
     const today = new Date().toLocaleDateString('sv-SE'); // YYYY-MM-DD
     if (listDate && listDate < today) setStatus('※今日のリストがまだ届いていないため、' + listDate + ' のリストを流しています');
     renderList();
+    if (CHECK && $('status').textContent.startsWith('明日の曲を検査中')) setStatus('');
     return true;
   } catch (e) {
-    if (tracks.length === 0) setStatus(REVIEW ? 'いま確認する候補はありません。' : WHY ? '理由のない🚫の曲は、もうありません。' : 'リストを読み込めませんでした（' + e.message + '）');
+    if (tracks.length === 0) setStatus(inspecting ? '明日の曲を検査中です。終わると自動で表示されます（10時ごろの選曲から30分ほど）。' : REVIEW ? 'いま確認する候補はありません。' : WHY ? '理由のない🚫の曲は、もうありません。' : 'リストを読み込めませんでした（' + e.message + '）');
     return false;
   }
 }
@@ -366,7 +389,7 @@ function renderList() {
     const left = leftToCheck(), hot = left.filter(t => suspects.has(t.id)).length;
     $('reviewInfo').textContent = !left.length ? 'すべて確認しました。'
       : (hot ? '先に確かめたい曲：あと' + hot + '曲（全部で' + left.length + '曲）。' : suspects.size ? '先に確かめたい曲は終わりました。ここでやめても大丈夫です（残り' + left.length + '曲）。' : '確認していない曲：あと' + left.length + '曲。')
-        + '「OK・次へ」は、選曲には影響しません。';
+        + '「OK・次へ」は、選曲には影響しません。' + (inspecting ? '検査中の' + inspecting + '曲は、終わると加わります。' : '');
   }
   if (REVIEW && tracks.length) {
     const left = tracks.filter(t => !t.removed).length;
